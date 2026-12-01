@@ -7,10 +7,13 @@
 <meta property="og:title" content="Ecos del Interior — Una Exploración Filosófica">
 <meta property="og:description" content="Reflexiones sobre la conciencia, el dolor, la voluntad, la memoria y la búsqueda incesante de sentido.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="[https://ecosdelinterior.vercel.app](https://ecosdelinterior.vercel.app)">
+<meta property="og:url" content="https://ecosdelinterior.vercel.app">
 <title>Ecos del Interior — Una Exploración Filosófica</title>
-<script src="[https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2](https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2)"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+/* ============================================
+   TEMAS: 4 estados (noche, día, amanecer, atardecer)
+   ============================================ */
 :root, [data-theme="dark"], [data-theme="night"]{
   --bg:#0a0a0c;--bg-soft:#121216;--surface:#17171c;--surface-2:#1e1e25;
   --border:#2a2a33;--text:#e8e6e1;--text-dim:#9a968e;--text-faint:#6b6760;
@@ -61,4 +64,2035 @@ body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-he
 [data-theme="dark"] body, [data-theme="night"] body{background-image:radial-gradient(circle at 15% 10%,rgba(201,162,39,.06),transparent 40%),radial-gradient(circle at 85% 80%,rgba(120,80,180,.05),transparent 45%);background-attachment:fixed}
 [data-theme="light"] body, [data-theme="day"] body{background-image:radial-gradient(circle at 15% 10%,rgba(163,126,15,.05),transparent 40%),radial-gradient(circle at 85% 80%,rgba(120,80,180,.04),transparent 45%);background-attachment:fixed}
 [data-theme="dawn"] body{background-image:radial-gradient(circle at 15% 10%,rgba(201,107,58,.08),transparent 40%),radial-gradient(circle at 85% 80%,rgba(230,150,100,.05),transparent 45%);background-attachment:fixed}
-[data-
+[data-theme="dusk"] body{background-image:radial-gradient(circle at 15% 10%,rgba(232,155,95,.08),transparent 40%),radial-gradient(circle at 85% 80%,rgba(180,100,60,.05),transparent 45%);background-attachment:fixed}
+::selection{background:var(--accent);color:var(--bg)}
+
+.cursor-dot,.cursor-ring{display:none}
+@media (hover: hover) and (pointer: fine){
+  body{cursor:none}
+  button,.chip,.post-card,.action-btn,.cover-opt,.role-card,.view-btn,.icon-btn,.password-toggle,a,select{cursor:none}
+  .cursor-dot{display:block;position:fixed;top:0;left:0;width:6px;height:6px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:99999;transition:transform .1s,opacity .3s;mix-blend-mode:difference}
+  .cursor-ring{display:block;position:fixed;top:0;left:0;width:18px;height:18px;border:1px solid var(--accent);border-radius:50%;pointer-events:none;z-index:99998;transition:transform .15s,width .25s,height .25s,background .25s,opacity .3s;transform:translate(-50%,-50%);opacity:.5}
+  .cursor-ring.hovering{width:32px;height:32px;background:var(--accent-glow);opacity:1}
+}
+
+.scroll-progress{position:fixed;top:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-soft),#b8851a);z-index:99999;transition:width .1s linear;box-shadow:0 0 12px var(--accent)}
+.particles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.particle{position:absolute;background:var(--accent);border-radius:50%;opacity:.35;filter:blur(.5px);animation:floatParticle linear infinite}
+@keyframes floatParticle{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:.5}50%{transform:translate(50px,-100px) scale(1.3);opacity:.7}90%{opacity:.3}100%{transform:translate(-30px,-250px) scale(.8);opacity:0}}
+@keyframes spinRing{to{transform:rotate(360deg)}}
+
+header{position:sticky;top:0;z-index:100;background:var(--header-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.header-inner{max-width:1500px;margin:0 auto;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:.7rem;cursor:pointer;user-select:none;transition:transform .3s}
+.logo:hover{transform:scale(1.04)}
+.logo-mark{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--accent-soft),var(--accent) 55%,#6b5410);display:grid;place-items:center;font-family:var(--font-serif);font-size:1.15rem;color:#0a0a0c;flex-shrink:0;position:relative;box-shadow:0 0 0 1px rgba(201,162,39,.4),0 0 22px rgba(201,162,39,.25)}
+.logo-mark::before{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px dashed rgba(201,162,39,.45);animation:spinRing 14s linear infinite}
+.logo-text{font-family:var(--font-serif);font-size:1.28rem;letter-spacing:.5px;font-weight:400;white-space:nowrap}
+.logo-text span{color:var(--accent)}
+nav{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
+.view-btn{background:var(--surface);border:1px solid var(--border);color:var(--text-dim);padding:.5rem .9rem;border-radius:var(--radius-sm);cursor:pointer;font-size:.86rem;font-family:var(--font-sans);transition:all .3s;display:inline-flex;align-items:center;gap:.4rem}
+.view-btn:hover{color:var(--accent);border-color:var(--accent);transform:translateY(-2px)}
+.view-btn.active{background:var(--accent-glow);color:var(--accent);border-color:var(--accent)}
+.icon-btn{width:38px;height:38px;border-radius:50%;background:var(--surface);border:1px solid var(--border);color:var(--text-dim);cursor:pointer;display:grid;place-items:center;font-size:1.05rem;transition:all .35s;flex-shrink:0}
+.icon-btn:hover{color:var(--accent);border-color:var(--accent);transform:rotate(180deg) scale(1.1)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#9d7d14);color:#0a0a0c;border:none;padding:.6rem 1.2rem;border-radius:var(--radius-sm);font-weight:600;font-size:.86rem;cursor:pointer;transition:all .3s;font-family:var(--font-sans);white-space:nowrap}
+.btn-primary:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 12px 30px rgba(201,162,39,.45)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.role-badge{display:inline-flex;align-items:center;gap:.4rem;background:var(--surface);border:1px solid var(--border);padding:.4rem .8rem;border-radius:30px;font-size:.78rem;color:var(--text-dim)}
+.role-badge.admin{color:var(--accent);border-color:var(--accent)}
+.role-badge.writer{color:#7a9ec9;border-color:rgba(122,158,201,.5)}
+.role-badge.visitor{color:var(--text-faint)}
+
+.hero{max-width:900px;margin:0 auto;padding:3.5rem 1.5rem 2.2rem;text-align:center;position:relative;z-index:1;overflow:hidden}
+.hero-eyebrow{font-size:.78rem;letter-spacing:4px;text-transform:uppercase;color:var(--accent);margin-bottom:1.1rem;position:relative;z-index:2}
+.hero h1{font-family:var(--font-serif);font-size:clamp(2rem,5vw,3.3rem);font-weight:400;line-height:1.15;letter-spacing:-1px;margin-bottom:1.1rem;position:relative;z-index:2}
+.hero h1 em{font-style:italic;color:var(--accent);display:inline-block;animation:glowPulse 4s ease-in-out infinite}
+@keyframes glowPulse{0%,100%{text-shadow:0 0 12px rgba(201,162,39,.3)}50%{text-shadow:0 0 30px rgba(201,162,39,.7)}}
+.hero p{font-size:1rem;color:var(--text-dim);max-width:640px;margin:0 auto;font-family:var(--font-serif);position:relative;z-index:2}
+
+.main-layout{max-width:1500px;margin:0 auto;padding:0 1.5rem 5rem;display:grid;grid-template-columns:1fr 340px;gap:2rem;align-items:start}
+@media (max-width:1100px){.main-layout{grid-template-columns:1fr;gap:1.5rem}}
+
+.filters{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.8rem}
+.chip{background:var(--surface);border:1px solid var(--border);color:var(--text-dim);padding:.42rem 1rem;border-radius:40px;font-size:.82rem;cursor:pointer;transition:all .3s;font-family:var(--font-sans)}
+.chip:hover{color:var(--text);border-color:var(--text-faint);transform:translateY(-2px)}
+.chip.active{background:var(--accent-glow);border-color:var(--accent);color:var(--accent);box-shadow:0 0 20px var(--accent-glow)}
+
+.posts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.4rem;perspective:1200px}
+.post-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .4s;position:relative;transform-style:preserve-3d;opacity:0;transform:translateY(30px)}
+.post-card.revealed{opacity:1;transform:translateY(0);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .4s}
+.post-card:hover,.post-card:focus-visible{border-color:rgba(201,162,39,.5);box-shadow:0 25px 60px rgba(0,0,0,.5),0 0 40px rgba(201,162,39,.15);outline:none}
+.post-cover{height:150px;background-size:cover;background-position:center;position:relative;filter:saturate(.8) brightness(.75);transition:filter .4s}
+.post-card:hover .post-cover{filter:saturate(1) brightness(.88)}
+.post-cover::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--surface),transparent 65%);z-index:1}
+.post-body{padding:1.2rem 1.3rem 1.4rem;flex:1;display:flex;flex-direction:column;position:relative;z-index:2}
+.post-tag{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:.6rem;font-weight:600}
+.post-title{font-family:var(--font-serif);font-size:1.2rem;font-weight:400;line-height:1.35;margin-bottom:.7rem;color:var(--text);transition:color .3s}
+.post-card:hover .post-title{color:var(--accent-soft)}
+.post-excerpt{font-size:.9rem;color:var(--text-dim);line-height:1.65;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.post-meta{display:flex;align-items:center;justify-content:space-between;margin-top:1.1rem;padding-top:.9rem;border-top:1px solid var(--border);font-size:.76rem;color:var(--text-faint);gap:.5rem;flex-wrap:wrap}
+.post-author{display:flex;align-items:center;gap:.5rem;min-width:0}
+.post-author span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}
+.avatar{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#6b5410);display:grid;place-items:center;font-size:.68rem;font-weight:700;color:#0a0a0c;font-family:var(--font-sans);flex-shrink:0}
+.post-stats{display:flex;gap:.85rem;align-items:center;flex-shrink:0}
+.post-stats span{display:flex;align-items:center;gap:.3rem}
+.stat-badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.76rem;transition:color .2s}
+.stat-badge.liked{color:var(--like)}
+.author-badge{position:absolute;top:.8rem;right:.8rem;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);color:var(--accent);font-size:.65rem;letter-spacing:1px;text-transform:uppercase;padding:.25rem .6rem;border-radius:20px;font-weight:700;border:1px solid rgba(201,162,39,.3);z-index:3}
+
+.aforismos-panel{position:sticky;top:90px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;max-height:calc(100vh - 120px);overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.aforismos-header{display:flex;align-items:center;gap:.6rem;margin-bottom:1.2rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.aforismos-icon{font-size:1.4rem;filter:drop-shadow(0 0 8px rgba(201,162,39,.5))}
+.aforismos-header h3{font-family:var(--font-serif);font-size:1.05rem;font-weight:400;color:var(--text);line-height:1.3;flex:1}
+.aforismos-header h3 em{color:var(--accent);font-style:italic}
+.aforismos-count{background:var(--accent-glow);color:var(--accent);font-size:.7rem;font-weight:700;padding:.15rem .5rem;border-radius:20px;font-family:var(--font-sans);flex-shrink:0}
+.aforismo-item{padding:.9rem 0;border-bottom:1px solid var(--border);position:relative;padding-left:1.2rem;padding-right:1.4rem;transition:transform .3s}
+.aforismo-item:last-child{border-bottom:none}
+.aforismo-item::before{content:'"';position:absolute;left:0;top:.65rem;color:var(--accent);font-family:var(--font-serif);font-size:1.6rem;line-height:1;opacity:.6}
+.aforismo-item:hover{transform:translateX(4px)}
+.aforismo-text{font-family:var(--font-serif);font-size:.9rem;line-height:1.6;color:var(--text);font-style:italic}
+.aforismo-source{display:flex;align-items:center;gap:.4rem;margin-top:.5rem;font-size:.7rem;color:var(--text-faint)}
+.aforismo-source .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.6}
+.aforismo-new{display:inline-block;background:var(--accent-glow);color:var(--accent);font-size:.6rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:.15rem .4rem;border-radius:4px;margin-left:.4rem}
+.aforismos-empty{text-align:center;padding:1.5rem 0;color:var(--text-faint);font-size:.85rem;font-style:italic;font-family:var(--font-serif)}
+.aforismo-generating{display:flex;align-items:center;gap:.6rem;padding:1rem 0;color:var(--accent);font-size:.82rem;font-style:italic}
+.aforismo-generating .spinner{width:14px;height:14px;border:2px solid var(--accent-glow);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.overlay{position:fixed;inset:0;background:var(--overlay-bg);z-index:3000;display:none;align-items:center;justify-content:center;padding:1.5rem 1rem;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.overlay.show{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);max-width:760px;width:100%;box-shadow:var(--shadow);position:relative;margin:auto;max-height:calc(100vh - 3rem);overflow-y:auto}
+.modal-close{position:absolute;top:.8rem;right:.8rem;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.5);border:1px solid var(--border);color:var(--text-dim);cursor:pointer;font-size:1rem;display:grid;place-items:center;transition:all .3s;z-index:5}
+.modal-close:hover{color:var(--text);background:var(--surface-2);transform:rotate(90deg) scale(1.1)}
+
+.auth-choice-modal{max-width:640px;padding:2rem 1.6rem}
+.auth-choice-modal h2{font-family:var(--font-serif);font-size:1.55rem;font-weight:400;text-align:center;margin-bottom:.4rem}
+.auth-choice-modal h2 em{font-style:italic;color:var(--accent)}
+.auth-choice-sub{color:var(--text-dim);font-size:.88rem;text-align:center;margin-bottom:1.5rem}
+.role-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+.role-card{background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem 1rem;cursor:pointer;transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s;text-align:center}
+.role-card:hover,.role-card:focus-visible{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 15px 35px rgba(0,0,0,.35);outline:none}
+.role-icon-wrap{width:52px;height:52px;margin:0 auto .8rem;display:grid;place-items:center;border-radius:50%;background:var(--surface);border:1px solid var(--border);color:var(--accent)}
+.role-icon-wrap svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.role-card h3{font-family:var(--font-serif);font-size:1.15rem;font-weight:400;margin-bottom:.4rem;color:var(--text)}
+.role-card p{font-size:.78rem;color:var(--text-dim);line-height:1.5}
+
+.role-modal{max-width:400px;padding:1.8rem 1.5rem}
+.role-modal-icon{width:60px;height:60px;margin:0 auto 1.1rem;border-radius:50%;background:var(--bg-soft);border:1px solid var(--border);display:grid;place-items:center;color:var(--accent)}
+.role-modal-icon svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.role-modal h2{font-family:var(--font-serif);font-size:1.25rem;font-weight:400;color:var(--accent);margin-bottom:.5rem;text-align:center;line-height:1.3}
+.role-modal .sub{color:var(--text-dim);font-size:.84rem;text-align:center;margin-bottom:1.2rem;line-height:1.5}
+.role-modal .field{margin-bottom:.8rem}
+.role-modal .actions{display:flex;gap:.6rem;margin-top:1.2rem;justify-content:center}
+.role-modal .actions .btn-primary,.role-modal .actions .btn-ghost{flex:1;padding:.7rem 1rem;font-size:.92rem;border-radius:var(--radius-sm)}
+.role-error{color:var(--danger);font-size:.82rem;text-align:center;margin-top:.6rem;min-height:1.2em;font-weight:500;line-height:1.4}
+.password-wrapper{position:relative;display:flex;align-items:center}
+.password-wrapper .input{padding:.85rem 3rem .85rem 1rem;font-size:1rem}
+.password-toggle{position:absolute;right:.6rem;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:none;background:transparent;color:var(--text-faint);cursor:pointer;display:grid;place-items:center;transition:all .25s}
+.password-toggle:hover{color:var(--accent);background:var(--accent-glow)}
+.password-toggle svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+.reader-cover{height:210px;background-size:cover;background-position:center;border-radius:var(--radius) var(--radius) 0 0;position:relative;filter:saturate(.8) brightness(.7)}
+.reader-cover::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--surface),transparent 70%);border-radius:var(--radius) var(--radius) 0 0}
+.reader-body{padding:2rem 2.2rem 2.4rem}
+.reader-tag{font-size:.7rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent);margin-bottom:.8rem;font-weight:600}
+.reader-title{font-family:var(--font-serif);font-size:clamp(1.5rem,4vw,2.1rem);font-weight:400;line-height:1.25;margin-bottom:1rem}
+.reader-meta{display:flex;align-items:center;gap:.7rem;font-size:.82rem;color:var(--text-faint);margin-bottom:1.3rem;padding-bottom:1.3rem;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.reader-stats{display:flex;gap:1rem;font-size:.78rem;color:var(--text-faint);margin-bottom:1.2rem;flex-wrap:wrap}
+.reader-stats .stat-badge{background:var(--bg-soft);padding:.35rem .75rem;border-radius:20px;border:1px solid var(--border)}
+.reader-actions{display:flex;gap:.5rem;margin-bottom:1.4rem;flex-wrap:wrap}
+.action-btn{background:var(--bg-soft);border:1px solid var(--border);color:var(--text-dim);padding:.5rem 1rem;border-radius:40px;font-size:.82rem;cursor:pointer;transition:all .3s;font-family:var(--font-sans);display:inline-flex;align-items:center;gap:.4rem}
+.action-btn:hover{color:var(--text);border-color:var(--text-faint);transform:translateY(-2px)}
+.action-btn.liked{color:var(--like);border-color:var(--like);background:rgba(224,82,106,.08)}
+.action-btn.danger:hover{color:var(--danger);border-color:var(--danger);background:rgba(194,91,91,.08)}
+.reader-content{font-family:var(--font-serif);font-size:1.05rem;line-height:1.85;color:var(--text);white-space:pre-wrap;word-wrap:break-word}
+[data-theme="dark"] .reader-content, [data-theme="night"] .reader-content{color:#d8d5ce}
+[data-theme="dusk"] .reader-content{color:#f0d9c8}
+
+.comments-section{margin-top:2.2rem;padding-top:1.8rem;border-top:1px solid var(--border)}
+.comments-title{font-family:var(--font-serif);font-size:1.1rem;margin-bottom:1.2rem;color:var(--text);display:flex;align-items:center;gap:.5rem}
+.comments-title span{font-size:.75rem;background:var(--accent-glow);color:var(--accent);padding:.15rem .55rem;border-radius:20px;font-family:var(--font-sans);font-weight:600}
+.comment{background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.9rem 1.1rem;margin-bottom:.8rem;position:relative;transition:transform .3s,border-color .3s}
+.comment:hover{transform:translateX(4px);border-color:rgba(201,162,39,.3)}
+.comment-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem}
+.comment-author{font-size:.85rem;font-weight:600;color:var(--text)}
+.comment-date{font-size:.72rem;color:var(--text-faint);margin-left:auto}
+.comment-text{font-size:.92rem;color:var(--text-dim);line-height:1.65;white-space:pre-wrap;word-wrap:break-word}
+.comment-delete{background:transparent;border:none;color:var(--text-faint);cursor:pointer;font-size:.78rem;padding:.15rem .4rem;border-radius:4px;transition:all .2s;margin-left:.3rem}
+.comment-delete:hover{color:var(--danger);background:rgba(194,91,91,.1)}
+.comment-form{display:flex;flex-direction:column;gap:.7rem;margin-top:1.3rem}
+
+.input,.textarea,.select{background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);padding:.75rem 1rem;font-size:.92rem;font-family:var(--font-sans);transition:all .3s;width:100%}
+.input:focus,.textarea:focus,.select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.textarea{resize:vertical;min-height:90px;line-height:1.6}
+.select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239a968e' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");background-repeat:no-repeat;background-position:right 1rem center;padding-right:2.5rem}
+.comment-form .btn-primary{align-self:flex-start}
+
+.composer-body{padding:2rem 2.2rem 2.4rem}
+.composer-body h2{font-family:var(--font-serif);font-size:1.5rem;font-weight:400;margin-bottom:.4rem}
+.composer-sub{font-size:.88rem;color:var(--text-faint);margin-bottom:1.6rem}
+.field{margin-bottom:1.1rem}
+.field label{display:block;font-size:.78rem;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);margin-bottom:.45rem;font-weight:600}
+.composer-actions{display:flex;gap:.7rem;margin-top:1.5rem;flex-wrap:wrap}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text-dim);padding:.6rem 1.2rem;border-radius:var(--radius-sm);font-size:.88rem;cursor:pointer;transition:all .3s;font-family:var(--font-sans)}
+.btn-ghost:hover{color:var(--text);border-color:var(--text-faint);transform:translateY(-2px)}
+.btn-danger{background:transparent;border:1px solid var(--danger);color:var(--danger);padding:.6rem 1.2rem;border-radius:var(--radius-sm);font-size:.88rem;cursor:pointer;transition:all .3s;font-family:var(--font-sans)}
+.btn-danger:hover{background:var(--danger);color:white;transform:translateY(-2px) scale(1.03)}
+.cover-presets{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
+.cover-opt{width:60px;height:44px;border-radius:6px;border:2px solid transparent;cursor:pointer;background-size:cover;background-position:center;transition:all .35s;filter:brightness(.8)}
+.cover-opt:hover{filter:brightness(1);transform:scale(1.08)}
+.cover-opt.selected{border-color:var(--accent);filter:brightness(1);box-shadow:0 0 0 3px var(--accent-glow)}
+
+.empty{grid-column:1/-1;text-align:center;padding:4rem 1rem;color:var(--text-faint)}
+.empty-icon{font-size:2.6rem;margin-bottom:1rem;opacity:.5;display:inline-block}
+.empty p{font-family:var(--font-serif);font-size:1.05rem}
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(120%);background:var(--surface-2);border:1px solid var(--accent);color:var(--text);padding:.8rem 1.5rem;border-radius:40px;font-size:.9rem;z-index:5000;transition:transform .4s cubic-bezier(.2,.8,.2,1);box-shadow:var(--shadow);max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confirm-box{max-width:400px;padding:1.8rem;text-align:center}
+.confirm-box h3{font-family:var(--font-serif);font-size:1.2rem;font-weight:400;margin-bottom:.6rem}
+.confirm-box p{color:var(--text-dim);font-size:.88rem;margin-bottom:1.4rem;line-height:1.5}
+.confirm-box .actions{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+
+footer{border-top:1px solid var(--border);padding:2.5rem 1.5rem;text-align:center;color:var(--text-faint);font-size:.82rem;margin-top:3rem}
+footer .logo-text{font-size:1rem;margin-bottom:.5rem}
+#mindmapCanvas{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+
+@media (max-width:720px){
+  .header-inner{padding:.85rem 1rem}
+  .logo-text{font-size:1rem}
+  .logo-mark{width:34px;height:34px;font-size:1rem}
+  .hero{padding:2.6rem 1.2rem 1.8rem}
+  .main-layout{padding:0 1rem 4rem}
+  .posts-grid{grid-template-columns:1fr}
+  .reader-body,.composer-body{padding:1.5rem 1.4rem 2rem}
+  .aforismos-panel{position:static;max-height:none}
+  .input{font-size:16px !important}
+  .modal{max-height:none;margin:0 auto}
+}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--accent),#6b5410);border-radius:10px}
+</style>
+</head>
+<body>
+
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- Selector de Acceso (solo se abre al pulsar "Acceder") -->
+<div class="overlay" id="authChoiceOverlay" onclick="if(event.target===this)closeAuthChoice()">
+  <div class="modal auth-choice-modal">
+    <button class="modal-close" aria-label="Cerrar ventana" onclick="closeAuthChoice()">✕</button>
+    <h2>Entrar como <em>Autor</em></h2>
+    <p class="auth-choice-sub">Como visitante puedes leer, reaccionar y comentar libremente sin iniciar sesión.</p>
+    <div class="role-cards">
+      <div class="role-card" role="button" tabindex="0" onclick="openRoleModal('writer')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRoleModal('writer')}">
+        <div class="role-icon-wrap"><svg viewBox="0 0 24 24"><path d="M20.5 3.5c-7 .5-11.5 4.5-13 11l-2 5"/><path d="M20.5 3.5c-.5 7-4.5 11.5-11 13"/><path d="M5 20.5 3.5 22"/></svg></div>
+        <h3>Escritor</h3>
+        <p>Publica y gestiona tus propios ecos filosóficos.</p>
+      </div>
+      <div class="role-card" role="button" tabindex="0" onclick="openRoleModal('admin')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRoleModal('admin')}">
+        <div class="role-icon-wrap"><svg viewBox="0 0 24 24"><path d="M12 2.5 4 6v6.5c0 5 3.5 9.2 8 9.8 4.5-.6 8-4.8 8-9.8V6l-8-3.5z"/><circle cx="12" cy="11.5" r="1.6"/><path d="M12 13.1V16"/></svg></div>
+        <h3>Administrador</h3>
+        <p>Moderación general, anuncios y resumen mensual.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Formulario de Login -->
+<div class="overlay" id="roleOverlay" onclick="if(event.target===this)closeRoleModal()">
+  <div class="modal role-modal">
+    <button class="modal-close" aria-label="Cerrar acceso" onclick="closeRoleModal()">✕</button>
+    <div class="role-modal-icon" id="roleModalIcon"></div>
+    <h2 id="roleModalTitle">Acceso</h2>
+    <p class="sub" id="roleModalSub"></p>
+    <form id="roleModalForm" onsubmit="event.preventDefault();submitRole()">
+      <div id="roleModalFields"></div>
+      <div class="role-error" id="roleError"></div>
+      <div class="actions">
+        <button type="submit" class="btn-primary" id="roleModalBtn">Entrar</button>
+        <button type="button" class="btn-ghost" onclick="closeRoleModal()">Volver</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="app">
+<header>
+  <div class="header-inner">
+    <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <div class="logo-mark">◉</div>
+      <div class="logo-text">Ecos <span>del</span> Interior</div>
+    </div>
+    <nav id="mainNav">
+      <span class="role-badge visitor" id="roleBadge">👁 Visitante</span>
+      <button class="view-btn active" id="viewPosts" onclick="setView('posts')">📜 Ecos</button>
+      <button class="view-btn" id="viewMap" onclick="setView('map')">🕸 Mapa</button>
+      <button class="icon-btn" id="themeToggle" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar tema de color">🌙</button>
+      <button class="btn-primary" id="btnWrite" style="display:none" onclick="openComposer()">+ Escribir</button>
+      <button class="view-btn" id="btnAuth" onclick="openAuthChoice()">🔑 Acceder</button>
+      <button class="icon-btn" id="btnLogout" style="display:none" onclick="confirmLogout()" title="Cerrar sesión" aria-label="Cerrar sesión">⎋</button>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="particles" id="heroParticles"></div>
+  <div class="hero-eyebrow">Una Exploración Filosófica</div>
+  <h1>Un espacio para las ideas que <em>resuenan</em> en lo profundo</h1>
+  <p>Reflexiones sobre la conciencia, el dolor, la voluntad, la memoria y la búsqueda incesante de sentido. Cada texto es un eco; cada comentario, una respuesta desde otro interior.</p>
+</section>
+
+<div class="main-layout">
+  <div>
+    <div class="filters" id="filtersBar">
+      <button class="chip active" data-filter="todos" onclick="setFilter('todos')">Todos</button>
+      <button class="chip" data-filter="filosofía" onclick="setFilter('filosofía')">Filosofía</button>
+      <button class="chip" data-filter="psique" onclick="setFilter('psique')">Psique</button>
+      <button class="chip" data-filter="existencia" onclick="setFilter('existencia')">Existencia</button>
+      <button class="chip" data-filter="voluntad" onclick="setFilter('voluntad')">Voluntad</button>
+      <button class="chip" data-filter="conciencia" onclick="setFilter('conciencia')">Conciencia</button>
+    </div>
+    <main class="posts-grid" id="postsGrid"></main>
+    <section class="mindmap-container" id="mindmapContainer" style="display:none">
+      <div style="text-align:center;margin-bottom:1.5rem">
+        <h2 style="font-family:var(--font-serif);font-size:clamp(1.6rem,4vw,2.2rem);font-weight:400;margin-bottom:.5rem">Mapa <em style="color:var(--accent);font-style:italic">Mental</em> de los Ecos</h2>
+        <p style="color:var(--text-dim);font-size:.95rem;font-family:var(--font-serif);max-width:640px;margin:0 auto">Cada nodo es un eco. Las líneas son los hilos invisibles que unen las ideas. El grafo crece con cada publicación.</p>
+      </div>
+      <div style="display:flex;justify-content:center;gap:1.5rem;margin:1.2rem 0;flex-wrap:wrap;font-size:.82rem;color:var(--text-faint)">
+        <span><b style="color:var(--accent)" id="statPosts">0</b> ecos</span>
+        <span><b style="color:var(--accent)" id="statConcepts">0</b> conceptos</span>
+        <span><b style="color:var(--accent)" id="statLinks">0</b> conexiones</span>
+      </div>
+      <div style="display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem">
+        <button class="map-tool active" data-tool="all" onclick="setMapTool('all', this)" style="background:var(--surface);border:1px solid var(--border);color:var(--text-dim);padding:.4rem .9rem;border-radius:30px;font-size:.78rem;cursor:pointer">Ver todo</button>
+        <button class="map-tool" data-tool="filosofía" onclick="setMapTool('filosofía', this)" style="background:var(--surface);border:1px solid var(--border);color:var(--text-dim);padding:.4rem .9rem;border-radius:30px;font-size:.78rem;cursor:pointer">Filosofía</button>
+        <button class="map-tool" data-tool="psique" onclick="setMapTool('psique', this)" style="background:var(--surface);border:1px solid var(--border);color:var(--text-dim);padding:.4rem .9rem;border-radius:30px;font-size:.78rem;cursor:pointer">Psique</button>
+        <button class="map-tool" data-tool="existencia" onclick="setMapTool('existencia', this)" style="background:var(--surface);border:1px solid var(--border);color:var(--text-dim);padding:.4rem .9rem;border-radius:30px;font-size:.78rem;cursor:pointer">Existencia</button>
+        <button class="map-tool" onclick="resetMapView()" style="background:var(--surface);border:1px solid var(--border);color:var(--text-dim);padding:.4rem .9rem;border-radius:30px;font-size:.78rem;cursor:pointer">↻ Recentrar</button>
+      </div>
+      <canvas id="mindmapCanvas" style="width:100%;height:600px;display:block;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)"></canvas>
+      <p style="text-align:center;margin-top:1rem;font-size:.8rem;color:var(--text-faint);font-style:italic">Arrastra para mover · Pellizca o usa la rueda para acercar · Toca un nodo para abrir el eco</p>
+    </section>
+  </div>
+  <aside class="aforismos-panel" id="aforismosPanel">
+    <div class="aforismos-header">
+      <span class="aforismos-icon">✦</span>
+      <h3>Aforismos de <em>Ecos del Interior</em></h3>
+      <span class="aforismos-count" id="aforismosCount">0</span>
+    </div>
+    <div id="aforismosList"></div>
+  </aside>
+</div>
+
+<footer>
+  <div class="logo-text">Ecos <span style="color:var(--accent)">del</span> Interior</div>
+  <p>Un santuario digital para el pensamiento profundo · <span id="year"></span></p>
+</footer>
+</div>
+
+<!-- Lector de Eco -->
+<div class="overlay" id="readerOverlay" onclick="if(event.target===this)closeReader()">
+  <div class="modal">
+    <button class="modal-close" aria-label="Cerrar lectura" onclick="closeReader()">✕</button>
+    <div class="reader-cover" id="readerCover"></div>
+    <div class="reader-body">
+      <div class="reader-tag" id="readerTag"></div>
+      <h2 class="reader-title" id="readerTitle"></h2>
+      <div class="reader-meta">
+        <div class="avatar" id="readerAvatar"></div>
+        <span id="readerAuthor"></span>
+        <span>·</span>
+        <span id="readerDate"></span>
+      </div>
+      <div class="reader-stats" id="readerStats"></div>
+      <div class="reader-actions" id="readerActions"></div>
+      <div class="reader-content" id="readerContent"></div>
+      <div class="comments-section">
+        <div class="comments-title">Comentarios <span id="commentCount">0</span></div>
+        <div id="commentsList"></div>
+        <div class="comment-form">
+          <input class="input" id="commentName" placeholder="Tu nombre (opcional)" maxlength="30">
+          <textarea class="textarea" id="commentText" placeholder="Comparte tu eco sobre este texto..." maxlength="2000"></textarea>
+          <button class="btn-primary" id="commentSubmitBtn" onclick="addComment()">Publicar comentario</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Compositor / Editor -->
+<div class="overlay" id="composerOverlay" onclick="if(event.target===this)closeComposer()">
+  <div class="modal">
+    <button class="modal-close" aria-label="Cerrar editor" onclick="closeComposer()">✕</button>
+    <div class="composer-body">
+      <h2 id="composerTitle">Publicar un nuevo eco</h2>
+      <p class="composer-sub" id="composerSub">Al publicar, la IA generará un aforismo a partir de tu texto.</p>
+      <div class="field"><label for="newAuthor">Nombre visible</label><input class="input" id="newAuthor" placeholder="Tu seudónimo" maxlength="30"></div>
+      <div class="field"><label for="newTitle">Título</label><input class="input" id="newTitle" placeholder="Un título que resuene..." maxlength="120"></div>
+      <div class="field"><label for="newTag">Categoría</label>
+        <select class="select" id="newTag">
+          <option value="filosofía">Filosofía</option>
+          <option value="psique">Psique</option>
+          <option value="existencia">Existencia</option>
+          <option value="voluntad">Voluntad</option>
+          <option value="conciencia">Conciencia</option>
+        </select>
+      </div>
+      <div class="field"><label>Imagen de portada</label><div class="cover-presets" id="coverPresets"></div></div>
+      <div class="field"><label for="newContent">Texto</label><textarea class="textarea" id="newContent" style="min-height:180px" placeholder="Escribe aquí tu reflexión..."></textarea></div>
+      <div class="composer-actions">
+        <button class="btn-primary" id="publishBtn" onclick="publishPost()">Publicar</button>
+        <button class="btn-ghost" onclick="closeComposer()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Confirmación -->
+<div class="overlay" id="confirmOverlay" onclick="if(event.target===this)closeConfirm()">
+  <div class="modal confirm-box">
+    <h3 id="confirmTitle">¿Confirmar acción?</h3>
+    <p id="confirmText">Esta acción no se puede deshacer.</p>
+    <div class="actions">
+      <button class="btn-danger" id="confirmYes">Confirmar</button>
+      <button class="btn-ghost" onclick="closeConfirm()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://xqaflhoyartzbozictnz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_cebXonAGd-LTHHD_u1S-7A_YtMEPN5r';
+
+let supabaseClient = null;
+try {
+  if (window.supabase && window.supabase.createClient) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+} catch (e) {
+  console.warn('Supabase no inicializado:', e);
+}
+
+const COVERS = [
+  'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&q=70',
+  'https://images.unsplash.com/photo-1502134249126-9f3755a50d78?w=800&q=70',
+  'https://images.unsplash.com/photo-1507413245164-6160d8298b31?w=800&q=70',
+  'https://images.unsplash.com/photo-1470813740244-df37b8c1edcb?w=800&q=70',
+  'https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?w=800&q=70',
+  'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=70',
+  'https://images.unsplash.com/photo-1499346030926-9a72daac6c63?w=800&q=70',
+  'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&q=70',
+  'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=800&q=70',
+  'https://images.unsplash.com/photo-1532012197267-da84d127e765?w=800&q=70'
+];
+
+const SEED_AFORISMOS = [
+  'La autoimagen dicta el juicio; una mente limpia no necesita condenar.',
+  'El vacío existencial empuja al hombre a perderse en el exceso.',
+  'Los prejuicios son herencias del pasado que se disfrazan de verdad propia.',
+  'Se odia en los demás la libertad que uno mismo se niega.',
+  'El reconocimiento externo no es vanidad, es la búsqueda de la propia veracidad.',
+  'El olvido forzado es el ancla que perpetúa el recuerdo.',
+  'El dolor prolongado no solo marca, sino que normaliza su propia existencia.',
+  'La ausencia de sueño revela a menudo una vida interior vacía.',
+  'No existen necesidades universales, solo formas distintas de llenar el vacío.',
+  'La rigidez defensiva es el termómetro de una identidad frágil.',
+  'La adversidad constante no destruye, forja una resiliencia inalcanzable para otros.',
+  'El marginado, al no hallar lugar, crea un mundo y una visión únicos.',
+  'El dolor es el interruptor que apaga el piloto automático de la existencia.',
+  'Toda transformación auténtica exige la muerte de la verdad anterior.',
+  'La privación es la única métrica genuina para medir el valor.',
+  'El vínculo profundo no exige reciprocidad, sino una visión compartida.',
+  'El dolor se graba a fuego en la memoria para advertir, no para castigar.',
+  'En la semilla de todo deseo yace el miedo a su propia frustración.',
+  'La insatisfacción es el fuego que quema lo viejo para crear algo nuevo.'
+];
+
+const SEED_POSTS = [
+  {id:'el-juez-interior',author_id:null,author:'Tatakae',tag:'psique',title:'El Juez Interior: Cómo la Autoimagen Determina Nuestra Mirada',cover:COVERS[0],date:'2025-10-01',content:`El juicio que un individuo ejerce sobre los demás está directamente correlacionado con la percepción que tiene de sí mismo. Quien no posee una autoimagen pulcra y limpia tiende a ser permisivo con los defectos y falencias ajenas, ya sea por una incapacidad para discernir errores similares o por no sentirse con el derecho moral de juzgar. Por el contrario, un individuo que se percibe a sí mismo de manera positiva se inclina con mayor frecuencia a juzgar y a no pasar por alto las imperfecciones de los demás.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'la-trampa-del-vacio',author_id:null,author:'Tatakae',tag:'existencia',title:'La Trampa del Vacío: Cuando la Búsqueda de Experiencias Deshumaniza',cover:COVERS[1],date:'2025-10-01',content:`Una vez satisfechas las necesidades básicas (alimentación, protección, socialización), el individuo puede experimentar una sensación de vacío utilitario y falta de placer. Para suplir esta carencia, se embarca en una búsqueda constante de nuevas experiencias que le procuren un sentido de valor personal. Esta búsqueda, sin embargo, puede devenir en un ciclo de insatisfacción crónica, impulsando al sujeto hacia intensidades cada vez mayores que, en última instancia, pueden conducir a su deshumanización.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'la-herencia-invisible',author_id:null,author:'Tatakae',tag:'psique',title:'La Herencia Invisible: El Origen y la Perpetuación de los Prejuicios',cover:COVERS[2],date:'2025-10-01',content:`La formación de prejuicios en el individuo tiene su origen en la crianza bajo un modelo de conducta específico, ya sea familiar o socialmente adquirido. Este modelo, que dicta cómo "debe" ser y actuar una persona, se internaliza durante la juventud y se convierte en el filtro a través del cual se juzga la realidad, se piensa y se actúa, perpetuando así juicios heredados que no son cuestionados críticamente.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'el-espejo-del-odio',author_id:null,author:'Tatakae',tag:'psique',title:'El Espejo del Odio: La Aversión como Proyección de la Propia Represión',cover:COVERS[3],date:'2025-10-01',content:`El ser humano puede desarrollar aversión u odio hacia conductas o expresiones que otros manifiestan con libertad y que él mismo reprime. Esta negatividad no es hacia el otro, sino una proyección de la frustración interna; funciona como un recordatorio de la propia incapacidad o autocensura para expresar esos mismos aspectos en el contexto social.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'la-necesidad-de-destacar',author_id:null,author:'Tatakae',tag:'psique',title:'La Necesidad de Destacar: Autoverificación y la Búsqueda de la Propia Verdad',cover:COVERS[4],date:'2025-10-01',content:`El esfuerzo por destacar o sobresalir no siempre obedece a una motivación externa. Con frecuencia, está influenciado por una necesidad intrínseca de autoverificación, donde el individuo busca validar externamente la veracidad de su propia identidad y concepción del mundo. Al obtener crédito y reconocimiento por sus acciones, logra autoafirmarse y reforzar su particular "verdad".`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'la-paradoja-del-olvido',author_id:null,author:'Tatakae',tag:'psique',title:'La Paradoja del Olvido: Por Qué Forzar el Recuerdo lo Hace Eterno',cover:COVERS[5],date:'2025-10-01',content:`El proceso de olvidar deliberadamente es paradójico: al intentar activamente suprimir un pensamiento o memoria, el individuo se centra en él, recordando constantemente la razón del olvido y reforzando su vínculo con el objeto que se desea eliminar. La forma más efectiva de olvidar es, por tanto, no realizar acción consciente alguna, permitiendo que los procesos inconscientes de la mente lo releguen naturalmente.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'la-prision-del-dolor',author_id:null,author:'Tatakae',tag:'psique',title:'La Prisión del Dolor: Cómo el Sufrimiento Prolongado Limita la Experiencia Humana',cover:COVERS[6],date:'2025-10-01',content:`Cuando la experiencia vital de un individuo se ha caracterizado por un dolor prolongado y predominante, su capacidad para percibir otras sensaciones o perspectivas se ve mermada. Esta privación sensorial conduce a la normalización del sufrimiento, replicando las únicas dinámicas que conoce y limitando su repertorio de acciones humanas a lo que su experiencia dolorosa le dicta.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'el-insomnio-del-vacio',author_id:null,author:'Tatakae',tag:'psique',title:'El Insomnio del Vacío: La Ausencia de Sueño como Síntoma de una Vida Emocional Mermada',cover:COVERS[7],date:'2025-10-01',content:`El sueño cumple una función catártica esencial, permitiendo la realización onírica de deseos y angustias. La persona con psicopatía carece de muchas de estas necesidades emocionales básicas (como el miedo o la proyección a largo plazo), ya que su conducta se orienta casi exclusivamente a la satisfacción de necesidades instantáneas. Esta vacuidad interior elimina la presión que requiere liberación a través de los sueños, resultando en una ausencia casi total de la necesidad de dormir.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'el-mosaico-de-la-necesidad',author_id:null,author:'Tatakae',tag:'filosofía',title:'El Mosaico de la Necesidad: Universales Subjetivos y sus Sustitutos',cover:COVERS[8],date:'2025-10-01',content:`No existen necesidades universales absolutas, sino que cada ser posee un conjunto singular de ellas. Entre las más comunes se pueden mencionar la supervivencia, la búsqueda de placer, la verdad, el afecto y la utilidad. Estas necesidades deben ser constantemente alimentadas, ya sea de forma directa o mediante sustitutos y estímulos artificiales que las simulen.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'la-fortaleza-de-las-creencias',author_id:null,author:'Tatakae',tag:'psique',title:'La Fortaleza de las Creencias: La Defensiva como Termómetro de la Identidad',cover:COVERS[9],date:'2025-10-01',content:`La postura defensiva de un individuo es un indicador de su fidelidad a sus propias creencias. La intensidad de esta defensa es proporcional a la percepción de amenaza hacia su identidad o ideología. La flexibilidad de su pensamiento, determinada por el grado de afiliación y simpatía social que su postura conlleva, es inversamente proporcional a la rigidez de su actitud defensiva.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'la-forja-de-la-adversidad',author_id:null,author:'Tatakae',tag:'existencia',title:'La Forja de la Adversidad: Cómo la Exclusión Desarrolla una Resiliencia Superior',cover:COVERS[0],date:'2025-10-01',content:`El individuo marginado, forzado a superar adversidades constantes, desarrolla una resiliencia superior. La necesidad de enfrentar conflictos lo obliga a entrenar continuamente su mente y fuerza de voluntad, adquiriendo una competencia excepcional en la gestión de cargas emocionales y la resolución de problemas. Esta trayectoria le otorga unas bases de carácter y capacidad que están ausentes en aquellos que no han sido expuestos a tales niveles de dificultad.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'la-perspectiva-del-excluido',author_id:null,author:'Tatakae',tag:'existencia',title:'La Perspectiva del Excluido: La Exclusión como Fuente de Innovación y Visión Única',cover:COVERS[1],date:'2025-10-01',content:`Al enfrentar el desprecio y la exclusión, el marginado se ve forzado a confrontar la realidad y, al no hallar un lugar en el mundo convencional, se ve impulsado a crear uno propio, original y único. Este proceso creativo agudiza su percepción, permitiéndole discernir detalles que pasan desapercibidos para los demás. Su visión, al emanar de un marco de referencia alternativo y escaso, se convierte en una fuente de innovación particularmente atractiva y útil.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'el-despertar-del-dolor',author_id:null,author:'Tatakae',tag:'existencia',title:'El Despertar del Dolor: La Dificultad como Catalizador de la Conciencia y la Evolución',cover:COVERS[2],date:'2025-10-01',content:`La mayor parte de la conducta humana es dirigida por el estado inconsciente, donde operan instintos y procesos mentales automáticos que escapan al control consciente. Este "piloto automático" nos mantiene en una zona de conformidad que satisface placeres inmediatos, eliminando la necesidad de proyectar el futuro.\n\nLa dificultad actúa como un interruptor que nos saca de este estado, forzándonos a pensar, a tomar las riendas de nuestra existencia y a proyectar. Solo mediante estos eventos disruptivos —generalmente dolorosos o emocionalmente significativos— ejercemos plenamente nuestras facultades como seres pensantes, permitiéndonos evolucionar de forma voluntaria y consciente.\n\nEl dolor es, en esencia, la clave catalizadora de la evolución personal.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'la-muerte-de-una-verdad',author_id:null,author:'Tatakae',tag:'conciencia',title:'La Muerte de una Verdad: El Proceso Consciente de la Transformación Personal',cover:COVERS[3],date:'2025-10-01',content:`Los cambios físicos y mentales se desarrollan a partir de un proceso en el cual el individuo llega a la conclusión de que su forma de ser ya no le resulta adecuada. En otras palabras, se experimenta una ausencia de amor propio respecto a su propia existencia. Este cambio implica desechar la estructura mental previa, entendida como la representación interna que el individuo tenía sobre sí mismo y su realidad.\n\nEste proceso de transformación ocurre porque la estructura mental anterior pierde su validez y deja de ser una verdad para el individuo. Como base, el cambio se interpreta como una reestructuración o rediseño de esa antigua estructura mental, que ya no cumple el rol de verdad interna.\n\nAsí, el cambio refleja un proceso dinámico y consciente de renovación interior, fundamentado en la reevaluación y sustitución de creencias y percepciones que ya no se ajustan a la autenticidad del individuo.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'la-metrica-de-la-ausencia',author_id:null,author:'Tatakae',tag:'filosofía',title:'La Métrica de la Ausencia: Cómo la Privación y el Contraste Determinan el Valor',cover:COVERS[4],date:'2025-10-01',content:`El mecanismo fundamental para asignar valor genuino a algo reside en experimentar su ausencia. Este proceso se manifiesta de dos maneras: en primer término, para quien alguna vez poseyó el objeto o cualidad, la valoración emerge al experimentar la dificultad que su existencia conlleva sin ello. En segundo término, para quien lo experimenta por primera vez, la valoración nace del contraste vivido entre su estado previo y la facilidad o mejora tangible que el objeto introduce en su vida.\n\nEn ambos casos, es la privación o el contraste lo que provee la métrica esencial para una apreciación profunda.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'mas-alla-de-la-reciprocidad',author_id:null,author:'Tatakae',tag:'filosofía',title:'Más Allá de la Reciprocidad: Un Modelo de Convivencia Basado en la Visión Compartida y el Crecimiento Individual',cover:COVERS[5],date:'2025-10-01',content:`La mayoría de las relaciones humanas se fundamentan en la correspondencia recíproca de acciones entre las personas; la ausencia o quiebra de esta correspondencia suele generar la ruptura de los vínculos. Partiendo de esta problemática central, la solución requiere establecer un modelo de convivencia que no dependa exclusivamente de la reciprocidad conductual. En este sentido, se propone adoptar una visión compartida y un estilo de vida consensuado entre las partes involucradas.\n\nCada individuo debe aspirar a un profundo deseo de superación personal en su conducta, y en caso necesario, establecer un modelo de referencia mutuamente aceptable. Sin embargo, este modelo debe basarse en un individualismo responsable y una realización personal que no se condicione por las acciones del otro. De esta forma, cualquier error —independientemente de su origen— será evaluado únicamente a través de una autocrítica constructiva orientada hacia la mejora continua como ser racional.\n\nBajo este enfoque, los cambios se implementan por voluntad propia, guiados por un modelo claro de comportamiento y una visión definida sobre la manera adecuada de actuar. Así, la persona no se siente atada a una obligación impuesta externamente, sino que actúa desde la propia convicción interna. En consecuencia, la relación no se sostiene sobre una estricta reciprocidad, sino sobre una congruencia común que genera satisfacción individual en cada participante.\n\nEste planteamiento no implica la ausencia de sentimientos auténticos, sino que promueve un amor propio y satisfactorio que ambas partes acuerdan mantener, brindándose apoyo mutuo en su desarrollo personal sin dependencia absoluta del otro. Se fundamenta, en última instancia, en un respeto y valoración genuina por las acciones y el ser de cada individuo.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'la-sombra-de-la-memoria',author_id:null,author:'Tatakae',tag:'psique',title:'La Sombra de la Memoria: Por Qué el Dolor se Graba a Fuego en el Recuerdo',cover:COVERS[6],date:'2025-10-01',content:`A lo largo de la vida, el ser humano experimenta diversas vivencias, tanto positivas como negativas; sin embargo, son las experiencias negativas las que suelen permanecer con mayor nitidez en la memoria. Esto se debe a que las emociones asociadas a dichos episodios actúan como factores determinantes para el almacenamiento y la consolidación de los recuerdos a largo plazo.\n\nLas emociones negativas suelen ser las más intensas, lo que explica por qué al evocarlas no solo se recuerdan con claridad, sino que también pueden provocar una reexperimentación emocional vívida del momento original. Desde una perspectiva neurocognitiva, el cerebro está constantemente en búsqueda de estímulos que generen bienestar y satisfacción; por ello, tiende a reforzar el recuerdo de experiencias placenteras y, a su vez, a mantener presentes las experiencias dolorosas para evitar su repetición futura.\n\nEste mecanismo adaptativo sugiere que la presencia o ausencia de emociones influye directamente en la capacidad de recordar. Cuando una persona intenta ignorar o reprimir sus emociones durante una experiencia, los procesos neuropsicológicos que facilitan el almacenamiento de memoria se ven afectados. Tal inhibición emocional puede desencadenar estados disociativos, donde el individuo no logra recuperar ciertos recuerdos, fenómeno conocido en psicología como amnesia disociativa.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'la-sombra-del-deseo',author_id:null,author:'Tatakae',tag:'psique',title:'La Sombra del Deseo: Cómo Todo Anhelo Alberga el Miedo a su Frustración',cover:COVERS[7],date:'2025-10-01',content:`La génesis de los deseos y los miedos es casi simultánea, aunque el deseo ostenta una primacía sutil en la conciencia del individuo. Ambos fenómenos emergen de las carencias percibidas, partiendo del principio de que solo puede anhelarse o temerse aquello que de alguna forma ya se conoce.\n\nLa manifestación o latencia de los miedos está determinada por la intensidad de los deseos y por la posición existencial del individuo en un presente inmediato. El miedo se materializa como una consecuencia posterior al acto de desear, específicamente ante la frustración de no haber cumplido el anhelo o ante la amenaza potencial de su no realización.\n\nLa secuencia causal —carencia, deseo y, finalmente, miedo— se estructura en la psique. Una carencia identificada en la realidad inmediata del sujeto actúa como el catalizador del deseo. Cabe acotar que no toda carencia genera inevitablemente un deseo; sin embargo, es un postulado fundamental que a todo deseo lo acompaña inherentemente su sombra: el miedo a la no materialización de lo anhelado.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'el-fuego-de-la-insatisfaccion',author_id:null,author:'Tatakae',tag:'existencia',title:'El Fuego de la Insatisfacción: El Vacío Espiritual como Origen de la Transformación y la Creación',cover:COVERS[8],date:'2025-10-01',content:`El individuo al comienzo de sus vivencias es guiado por las aspiraciones más básicas de él, en busca de satisfacción del espíritu interior. Al momento de realizarse en la sociedad no llega al estado de satisfacción plena; en consecuencia, para tratar de suplir esta necesidad busca cómo llenarlo, y en ello se hace diversas preguntas que lo transforman y se gana el desprecio del mundo.\n\nAl momento de la insatisfacción, el individuo por medio de la formulación de preguntas pretende encontrar la verdad de esa sensación.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'la-construccion-conceptual',author_id:null,author:'Tatakae',tag:'filosofía',title:'La Construcción Conceptual de lo Real',cover:COVERS[9],date:'2025-10-01',content:`Múltiples entidades permanecen imperceptibles para el sujeto hasta que este dirige su atención hacia ellas. En este sentido, la realidad se erige como objeto de estudio en sí misma, susceptible de ser sometida al escrutinio racional con el fin de develar el sustrato filosófico que la constituye.\n\nDicho proceso permite elaborar una cartografía conceptual del entorno fenoménico. Una vez comprendida la naturaleza del objeto, se adquiere la facultad perceptiva necesaria para su transformación.\n\nEn otras palabras, toda entidad resulta parcialmente invisible hasta que es descubierta y expuesta a una indagación metódica; solo entonces se alcanza la posibilidad de modificar la realidad.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'la-voluntad-como-emergente',author_id:null,author:'Tatakae',tag:'voluntad',title:'La Voluntad como Emergente en la Conceptualización',cover:COVERS[0],date:'2025-10-01',content:`A medida que el individuo transita y conceptualiza la realidad, surge la voluntad. Esta se intensifica conforme avanza dicha conceptualización, actuando como un instrumento de transformación del entorno.\n\nLa carencia de conceptualización conlleva una atrofia progresiva de la voluntad, lo que lleva al individuo a regirse no por la voluntad de poder, sino por su dimensión instintiva e irracional, es decir, por la voluntad instintiva.\n\nPor el contrario, cuando el sujeto se halla conforme con su realidad y en un estado de satisfacción plena, la necesidad de conceptualización se desvanece. La voluntad se presenta, así, como un medio para trascender los hallazgos derivados de la conceptualización, ofreciendo un dispositivo de anclaje y resiliencia en el vasto mar de la interpretación de lo real.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'voluntad-de-poder-vs-instintiva',author_id:null,author:'Tatakae',tag:'voluntad',title:'Voluntad de Poder frente a Voluntad Instintiva',cover:COVERS[1],date:'2025-10-01',content:`La voluntad de poder tiende a la trascendencia de la realidad y al perfeccionamiento del individuo. En contraposición, la voluntad instintiva —ya sea de índole individual o colectiva— persigue la supervivencia y el mantenimiento de un estado de satisfacción continua.\n\nAmbas formas de voluntad coexisten en el ser humano, manteniendo entre sí una relación inversamente proporcional y antagónica.`,comments:[],views:0,likes:0,likedByMe:false},
+  {id:'el-individuo-causal',author_id:null,author:'Tatakae',tag:'filosofía',title:'El Individuo Causal',cover:COVERS[2],date:'2025-10-01',content:`El individuo es, por naturaleza, causal: su ser se configura en función de las experiencias y contingencias que exigen una adaptación necesaria para la supervivencia. Para ello, el sujeto ha desarrollado una amplia gama de estructuras funcionales orientadas a la existencia y a la defensa.\n\nDichos mecanismos, de carácter determinista (relación causa-efecto), operan en sinergia y se hallan conectados en un estado de armonía homeostática.`,comments:[],views:0,likes:0,likedByMe:false}
+];
+
+let posts = [];
+let aforismos = [];
+let currentFilter = 'todos';
+let currentSearch = '';
+let currentSort = 'recientes';
+let currentPostId = null;
+let selectedCover = COVERS[0];
+let editingPostId = null;
+let currentView = 'posts';
+let mapTool = 'all';
+let roleModalMode = null;
+let currentUser = null;
+let currentProfile = null;
+let currentRole = 'visitor';
+let currentWriter = null;
+let dbIsEmpty = false;
+
+function emitEvent(name, detail) {
+  window.dispatchEvent(new CustomEvent(name, { detail }));
+}
+
+function getVisitorId() {
+  let vid = localStorage.getItem('ecos_visitor_id');
+  if (!vid || vid.length < 10) {
+    vid = 'v-' + (crypto.randomUUID ? crypto.randomUUID() : (Date.now() + '-' + Math.random().toString(36).slice(2)));
+    localStorage.setItem('ecos_visitor_id', vid);
+  }
+  return vid;
+}
+
+function getAdminToken() {
+  try {
+    const raw = localStorage.getItem('ecos_admin_session');
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (data.expira && data.expira > Date.now() && data.token) return data.token;
+  } catch (e) {}
+  return null;
+}
+
+async function adminAction(action, payload) {
+  const token = getAdminToken();
+  if (!token) throw new Error('Sesión de administrador expirada');
+  const resp = await fetch('/api/admin-action', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + token
+    },
+    body: JSON.stringify({ action, payload })
+  });
+  const data = await resp.json();
+  if (!resp.ok) throw new Error(data.error || 'Error en acción de administrador');
+  return data;
+}
+
+/* ============================================
+   CURSOR Y PROGRESO DE LECTURA (Solo puntero fino)
+   ============================================ */
+const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const cursorDot = document.getElementById('cursorDot');
+const cursorRing = document.getElementById('cursorRing');
+if (hasFinePointer && cursorDot && cursorRing) {
+  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    cursorDot.style.transform = `translate(${mouseX - 3}px,${mouseY - 3}px)`;
+  });
+  (function animateCursor() {
+    ringX += (mouseX - ringX) * 0.18;
+    ringY += (mouseY - ringY) * 0.18;
+    cursorRing.style.transform = `translate(${ringX}px,${ringY}px) translate(-50%,-50%)`;
+    requestAnimationFrame(animateCursor);
+  })();
+  const interactiveSelector = 'button,a,.post-card,.comment,.chip,.cover-opt,input,textarea,select,.logo,.role-card,.view-btn,.icon-btn,.password-toggle';
+  document.addEventListener('mouseover', e => {
+    if (e.target.closest(interactiveSelector)) cursorRing.classList.add('hovering');
+  });
+  document.addEventListener('mouseout', e => {
+    if (e.target.closest(interactiveSelector)) cursorRing.classList.remove('hovering');
+  });
+}
+
+window.addEventListener('scroll', () => {
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
+  const sp = document.getElementById('scrollProgress');
+  if (sp) sp.style.width = pct + '%';
+});
+
+/* ============================================
+   TEMA Y PARTÍCULAS
+   ============================================ */
+function initTheme() {
+  const manual = localStorage.getItem('ecos_theme_manual');
+  const saved = localStorage.getItem('ecos_theme');
+  if (manual === 'true' && saved) {
+    document.documentElement.setAttribute('data-theme', saved);
+    const tt = document.getElementById('themeToggle');
+    if (tt) tt.textContent = ['light', 'day', 'dawn'].includes(saved) ? '☀️' : '🌙';
+  }
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme') || 'night';
+  const esClaro = ['light', 'day', 'dawn'].includes(current);
+  const next = esClaro ? 'night' : 'day';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('ecos_theme', next);
+  localStorage.setItem('ecos_theme_manual', 'true');
+  const tt = document.getElementById('themeToggle');
+  if (tt) tt.textContent = next === 'night' ? '🌙' : '☀️';
+  if (currentView === 'map') drawMap();
+  showToast(next === 'night' ? 'Modo oscuro 🌙' : 'Modo claro ☀️');
+}
+
+function createParticlesIn(containerId, count) {
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  c.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 4 + 1.5;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.top = (Math.random() * 100 + 20) + '%';
+    p.style.animationDuration = (Math.random() * 15 + 12) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    c.appendChild(p);
+  }
+}
+
+/* ============================================
+   AUTENTICACIÓN Y ROLES
+   ============================================ */
+const ICON_SHIELD = `<svg viewBox="0 0 24 24"><path d="M12 2.5 4 6v6.5c0 5 3.5 9.2 8 9.8 4.5-.6 8-4.8 8-9.8V6l-8-3.5z"/><circle cx="12" cy="11.5" r="1.6"/><path d="M12 13.1V16"/></svg>`;
+const ICON_FEATHER = `<svg viewBox="0 0 24 24"><path d="M20.5 3.5c-7 .5-11.5 4.5-13 11l-2 5"/><path d="M20.5 3.5c-.5 7-4.5 11.5-11 13"/><path d="M5 20.5 3.5 22"/></svg>`;
+const EYE_SVG = `<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const EYE_OFF_SVG = `<svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+
+function togglePasswordVisibility(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const isPassword = input.type === 'password';
+  input.type = isPassword ? 'text' : 'password';
+  btn.innerHTML = isPassword ? EYE_OFF_SVG : EYE_SVG;
+}
+
+function openAuthChoice() {
+  document.getElementById('authChoiceOverlay').classList.add('show');
+}
+function closeAuthChoice() {
+  document.getElementById('authChoiceOverlay').classList.remove('show');
+}
+
+function openRoleModal(mode) {
+  closeAuthChoice();
+  roleModalMode = mode;
+  const title = document.getElementById('roleModalTitle');
+  const sub = document.getElementById('roleModalSub');
+  const fields = document.getElementById('roleModalFields');
+  const icon = document.getElementById('roleModalIcon');
+  const err = document.getElementById('roleError');
+  const btn = document.getElementById('roleModalBtn');
+  if (err) err.textContent = '';
+  if (btn) { btn.disabled = false; btn.textContent = 'Entrar'; }
+
+  if (mode === 'admin') {
+    icon.innerHTML = ICON_SHIELD;
+    title.textContent = 'Acceso para Administrador';
+    sub.textContent = 'Introduce tu contraseña maestra.';
+    fields.innerHTML = `
+      <div class="field">
+        <div class="password-wrapper">
+          <input class="input" type="password" id="rolePass" placeholder="Contraseña" autocomplete="current-password">
+          <button type="button" class="password-toggle" aria-label="Mostrar u ocultar contraseña" onclick="togglePasswordVisibility('rolePass', this)">${EYE_SVG}</button>
+        </div>
+      </div>`;
+  } else if (mode === 'writer') {
+    icon.innerHTML = ICON_FEATHER;
+    title.textContent = 'Acceso para Escritor';
+    sub.textContent = 'Entra con tu correo. Si no tienes cuenta, se creará automáticamente.';
+    fields.innerHTML = `
+      <div class="field">
+        <input class="input" type="email" id="writerEmail" placeholder="tu@correo.com" autocomplete="email" inputmode="email">
+      </div>
+      <div class="field">
+        <div class="password-wrapper">
+          <input class="input" type="password" id="writerPass" placeholder="Contraseña (mín. 6 caracteres)" autocomplete="current-password">
+          <button type="button" class="password-toggle" aria-label="Mostrar u ocultar contraseña" onclick="togglePasswordVisibility('writerPass', this)">${EYE_SVG}</button>
+        </div>
+      </div>
+      <p style="font-size:.72rem;color:var(--text-faint);text-align:center;margin-top:.4rem">Si es tu primera vez, revisa tu bandeja para confirmar tu correo.</p>`;
+  }
+
+  document.getElementById('roleOverlay').classList.add('show');
+  const firstInput = fields.querySelector('input');
+  if (firstInput) requestAnimationFrame(() => firstInput.focus());
+}
+
+function closeRoleModal() {
+  document.getElementById('roleOverlay').classList.remove('show');
+  roleModalMode = null;
+  const err = document.getElementById('roleError');
+  if (err) err.textContent = '';
+}
+
+async function submitRole() {
+  const err = document.getElementById('roleError');
+  const btn = document.getElementById('roleModalBtn');
+  if (err) err.textContent = '';
+
+  if (roleModalMode === 'admin') {
+    const pass = document.getElementById('rolePass').value;
+    if (!pass) { if (err) err.textContent = 'Escribe la contraseña'; return; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Verificando...'; }
+    try {
+      const response = await fetch('/api/verificar-admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pass })
+      });
+      const data = await response.json();
+      if (data.valid) {
+        localStorage.setItem('ecos_admin_session', JSON.stringify({
+          token: data.token,
+          expira: data.expira
+        }));
+        currentUser = { email: 'admin@local', id: 'admin' };
+        currentProfile = { display_name: 'Administrador', role: 'admin' };
+        currentRole = 'admin';
+        currentWriter = 'Administrador';
+        closeRoleModal();
+        await onAuthStateUpdated();
+        showToast('Sesión de administrador iniciada 👑');
+        if (dbIsEmpty) await seedDatabaseIfEmpty();
+      } else {
+        if (err) err.textContent = data.error || 'Contraseña incorrecta';
+        if (data.intentosRestantes !== undefined && err) {
+          err.textContent += ` · Intentos: ${data.intentosRestantes}`;
+        }
+      }
+    } catch (e) {
+      if (err) err.textContent = 'Error de conexión';
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Entrar'; }
+    }
+    return;
+  }
+
+  if (roleModalMode === 'writer') {
+    if (!supabaseClient) {
+      if (err) err.textContent = 'Error: Supabase no configurado.';
+      return;
+    }
+    const email = document.getElementById('writerEmail').value.trim();
+    const pass = document.getElementById('writerPass').value;
+    if (!email || !email.includes('@')) { if (err) err.textContent = 'Correo no válido'; return; }
+    if (!pass || pass.length < 6) { if (err) err.textContent = 'Mínimo 6 caracteres'; return; }
+
+    if (btn) { btn.disabled = true; btn.textContent = 'Procesando...'; }
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
+
+    if (error) {
+      const { error: signUpError } = await supabaseClient.auth.signUp({
+        email,
+        password: pass,
+        options: { data: { display_name: email.split('@')[0] } }
+      });
+      if (btn) { btn.disabled = false; btn.textContent = 'Entrar'; }
+      if (signUpError) {
+        if (err) err.textContent = signUpError.message;
+        return;
+      }
+      if (err) err.textContent = '✓ Cuenta creada. Revisa tu correo para confirmar.';
+      return;
+    }
+
+    currentUser = data.user;
+    const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', data.user.id).single();
+    currentProfile = profile;
+    currentRole = profile?.role || 'writer';
+    currentWriter = profile?.display_name || email.split('@')[0];
+    if (btn) { btn.disabled = false; btn.textContent = 'Entrar'; }
+    closeRoleModal();
+    await onAuthStateUpdated();
+    showToast(`Bienvenido, ${currentWriter} ✍️`);
+  }
+}
+
+async function onAuthStateUpdated() {
+  updateRoleBadge();
+  updatePermissions();
+  renderPosts();
+  renderAforismos();
+  emitEvent('ecos:role-changed', { role: currentRole, writer: currentWriter, user: currentUser });
+}
+
+function confirmLogout() {
+  document.getElementById('confirmTitle').textContent = '¿Cerrar sesión?';
+  document.getElementById('confirmText').textContent = 'Volverás al modo visitante.';
+  document.getElementById('confirmYes').textContent = 'Sí, salir';
+  document.getElementById('confirmYes').onclick = doLogout;
+  document.getElementById('confirmOverlay').classList.add('show');
+}
+
+async function doLogout() {
+  closeConfirm();
+  localStorage.removeItem('ecos_admin_session');
+  if (supabaseClient) {
+    try { await supabaseClient.auth.signOut(); } catch (e) {}
+  }
+  currentUser = null;
+  currentProfile = null;
+  currentRole = 'visitor';
+  currentWriter = null;
+  await onAuthStateUpdated();
+  showToast('Sesión cerrada');
+}
+
+function updateRoleBadge() {
+  const badge = document.getElementById('roleBadge');
+  if (!badge) return;
+  badge.className = 'role-badge';
+  if (currentRole === 'admin') {
+    badge.textContent = '👑 Administrador';
+    badge.classList.add('admin');
+  } else if (currentRole === 'writer') {
+    badge.textContent = '✍️ ' + (currentWriter || 'Escritor');
+    badge.classList.add('writer');
+  } else {
+    badge.textContent = '👁 Visitante';
+    badge.classList.add('visitor');
+  }
+}
+
+function updatePermissions() {
+  const writeBtn = document.getElementById('btnWrite');
+  const authBtn = document.getElementById('btnAuth');
+  const logoutBtn = document.getElementById('btnLogout');
+  const isLogged = currentRole !== 'visitor' && !!currentUser;
+  if (writeBtn) writeBtn.style.display = isLogged ? '' : 'none';
+  if (authBtn) authBtn.style.display = isLogged ? 'none' : '';
+  if (logoutBtn) logoutBtn.style.display = isLogged ? '' : 'none';
+}
+
+function canEdit(post) {
+  if (!currentUser || !post) return false;
+  if (currentRole === 'admin') return true;
+  if (currentRole === 'writer' && post.author_id && post.author_id === currentUser.id) return true;
+  return false;
+}
+
+function canPublish() {
+  return (currentRole === 'admin' || currentRole === 'writer') && !!currentUser;
+}
+
+function canDeleteComment(comment, post) {
+  if (!currentUser || !comment) return false;
+  if (currentRole === 'admin') return true;
+  if (currentRole === 'writer') {
+    if (comment.author_id && comment.author_id === currentUser.id) return true;
+    if (post && post.author_id && post.author_id === currentUser.id) return true;
+  }
+  return false;
+}
+
+/* ============================================
+   CARGA Y SINCRONIZACIÓN CON SUPABASE
+   ============================================ */
+async function seedDatabaseIfEmpty() {
+  if (currentRole !== 'admin' || !dbIsEmpty) return;
+  try {
+    showToast('Migrando ecos fundacionales a la base de datos…');
+    for (const p of SEED_POSTS.slice().reverse()) {
+      await adminAction('upsert_post', {
+        id: p.id,
+        author_name: p.author,
+        tag: p.tag,
+        title: p.title,
+        content: p.content,
+        cover: p.cover
+      });
+    }
+    for (const text of SEED_AFORISMOS) {
+      await adminAction('create_aforismo', {
+        text,
+        source_post_id: null,
+        source_title: 'Aforismos fundacionales'
+      });
+    }
+    dbIsEmpty = false;
+    await loadAllData();
+    showToast('✦ Base de datos inicializada');
+  } catch (e) {
+    console.warn('Error al migrar datos iniciales:', e);
+  }
+}
+
+async function loadAllData() {
+  const visitorId = getVisitorId();
+  if (!supabaseClient) {
+    posts = JSON.parse(JSON.stringify(SEED_POSTS));
+    aforismos = SEED_AFORISMOS.map((text, i) => ({
+      id: 'af-' + i,
+      text,
+      sourcePostId: null,
+      sourceTitle: 'Aforismos fundacionales',
+      date: '2025-10-01'
+    }));
+    renderPosts();
+    renderAforismos();
+    return;
+  }
+
+  try {
+    const [postsRes, commentsRes, likesRes, aforismosRes] = await Promise.all([
+      supabaseClient.from('posts').select('*').order('created_at', { ascending: false }),
+      supabaseClient.from('comments').select('*').order('created_at', { ascending: true }),
+      supabaseClient.from('post_likes').select('post_id, visitor_id'),
+      supabaseClient.from('aforismos').select('*').order('created_at', { ascending: true })
+    ]);
+
+    if (!postsRes.error && postsRes.data && postsRes.data.length > 0) {
+      dbIsEmpty = false;
+      const commentsByPost = {};
+      (commentsRes.data || []).forEach(c => {
+        if (!commentsByPost[c.post_id]) commentsByPost[c.post_id] = [];
+        commentsByPost[c.post_id].push({
+          id: c.id,
+          author_id: c.author_id,
+          author: c.author_name,
+          text: c.content,
+          date: (c.created_at || '').slice(0, 10)
+        });
+      });
+
+      const likesCountByPost = {};
+      const myLikesSet = new Set();
+      (likesRes.data || []).forEach(l => {
+        likesCountByPost[l.post_id] = (likesCountByPost[l.post_id] || 0) + 1;
+        if (l.visitor_id === visitorId) myLikesSet.add(l.post_id);
+      });
+
+      posts = postsRes.data.map(p => ({
+        id: p.id,
+        author_id: p.author_id,
+        author: p.author_name,
+        tag: p.tag,
+        title: p.title,
+        content: p.content,
+        cover: p.cover,
+        date: (p.created_at || '').slice(0, 10),
+        views: p.views || 0,
+        likes: likesCountByPost[p.id] || 0,
+        likedByMe: myLikesSet.has(p.id),
+        comments: commentsByPost[p.id] || []
+      }));
+    } else {
+      dbIsEmpty = true;
+      posts = JSON.parse(JSON.stringify(SEED_POSTS));
+    }
+
+    if (!aforismosRes.error && aforismosRes.data && aforismosRes.data.length > 0) {
+      aforismos = aforismosRes.data.map(a => ({
+        id: a.id,
+        text: a.text,
+        sourcePostId: a.source_post_id,
+        sourceTitle: a.source_title || 'Ecos del Interior',
+        date: (a.created_at || '').slice(0, 10)
+      }));
+    } else {
+      aforismos = SEED_AFORISMOS.map((text, i) => ({
+        id: 'af-' + i,
+        text,
+        sourcePostId: null,
+        sourceTitle: 'Aforismos fundacionales',
+        date: '2025-10-01'
+      }));
+    }
+  } catch (e) {
+    console.warn('Error cargando Supabase, usando respaldo local:', e);
+    posts = JSON.parse(JSON.stringify(SEED_POSTS));
+  }
+
+  renderPosts();
+  renderAforismos();
+}
+
+/* ============================================
+   AFORISMOS
+   ============================================ */
+function renderAforismos() {
+  const list = document.getElementById('aforismosList');
+  const count = document.getElementById('aforismosCount');
+  if (!list || !count) return;
+  count.textContent = aforismos.length;
+  if (aforismos.length === 0) {
+    list.innerHTML = `<div class="aforismos-empty">Aún no hay aforismos. Publica un eco para generar el primero.</div>`;
+    return;
+  }
+  list.innerHTML = '';
+  const recent = aforismos.slice().reverse();
+  recent.forEach((af, i) => {
+    const div = document.createElement('div');
+    div.className = 'aforismo-item';
+    const isNew = i === 0 && af.isNew;
+    div.innerHTML = `
+      <div class="aforismo-text">${escapeHtml(af.text)}</div>
+      <div class="aforismo-source">
+        <span class="dot"></span>
+        <span>${escapeHtml(af.sourceTitle || 'Ecos del Interior')}</span>
+        ${isNew ? '<span class="aforismo-new">Nuevo</span>' : ''}
+      </div>`;
+
+    if (currentRole === 'admin' && !String(af.id).startsWith('af-')) {
+      const del = document.createElement('button');
+      del.textContent = '✕';
+      del.title = 'Eliminar aforismo';
+      del.ariaLabel = 'Eliminar aforismo';
+      del.style.cssText = 'position:absolute;top:8px;right:0;background:transparent;border:none;color:var(--text-faint);cursor:pointer;font-size:.82rem;padding:2px 6px';
+      del.onclick = e => { e.stopPropagation(); confirmDeleteAforismo(af.id); };
+      div.appendChild(del);
+    }
+    list.appendChild(div);
+  });
+}
+
+function confirmDeleteAforismo(id) {
+  document.getElementById('confirmTitle').textContent = '¿Eliminar este aforismo?';
+  document.getElementById('confirmText').textContent = 'Esta acción no se puede deshacer.';
+  document.getElementById('confirmYes').textContent = 'Sí, eliminar';
+  document.getElementById('confirmYes').onclick = async () => {
+    closeConfirm();
+    try {
+      await adminAction('delete_aforismo', { id });
+      aforismos = aforismos.filter(a => a.id !== id);
+      renderAforismos();
+      showToast('Aforismo eliminado');
+    } catch (e) {
+      showToast('Error: ' + e.message);
+    }
+  };
+  document.getElementById('confirmOverlay').classList.add('show');
+}
+
+async function generarAforismo(post) {
+  try {
+    const response = await fetch('/api/generar-aforismo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ titulo: post.title, contenido: post.content })
+    });
+    if (!response.ok) throw new Error('Backend error');
+    const data = await response.json();
+    return data.aforismo || generarAforismoLocal(post);
+  } catch (e) {
+    return generarAforismoLocal(post);
+  }
+}
+
+function generarAforismoLocal(post) {
+  const sentences = post.content.split(/[.!?\n]+/).map(s => s.trim()).filter(s => s.length >= 40 && s.length <= 150);
+  if (sentences.length > 0) {
+    const pick = sentences[0];
+    return pick.charAt(0).toUpperCase() + pick.slice(1) + '.';
+  }
+  return post.title + '.';
+}
+
+async function addAforismoForPost(post) {
+  const list = document.getElementById('aforismosList');
+  const placeholder = document.createElement('div');
+  placeholder.className = 'aforismo-generating';
+  placeholder.innerHTML = `<div class="spinner"></div><span>Generando aforismo con IA…</span>`;
+  if (list) list.insertBefore(placeholder, list.firstChild);
+
+  const text = await generarAforismo(post);
+  placeholder.remove();
+
+  try {
+    if (currentRole === 'admin') {
+      await adminAction('create_aforismo', {
+        text,
+        source_post_id: post.id,
+        source_title: post.title
+      });
+    } else if (supabaseClient && currentUser) {
+      await supabaseClient.from('aforismos').insert({
+        text,
+        source_post_id: post.id,
+        source_title: post.title
+      });
+    }
+    await loadAllData();
+    if (aforismos.length > 0) aforismos[aforismos.length - 1].isNew = true;
+    renderAforismos();
+    showToast('✦ Nuevo aforismo generado');
+  } catch (e) {
+    console.warn('No se pudo guardar aforismo:', e);
+  }
+}
+
+/* ============================================
+   RENDERIZADO UNIFICADO DE ECOS (Filtros + Búsqueda + Orden)
+   ============================================ */
+let revealObserver = null;
+function initRevealObserver() {
+  if (revealObserver) revealObserver.disconnect();
+  revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+}
+
+function attachTilt(card) {
+  if (!hasFinePointer) return;
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+    const cx = rect.width / 2, cy = rect.height / 2;
+    const rotateX = ((y - cy) / cy) * -5;
+    const rotateY = ((x - cx) / cx) * 5;
+    card.style.transform = `translateY(-6px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+  });
+  card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+}
+
+function getFilteredAndSortedPosts() {
+  let list = currentFilter === 'todos' ? posts.slice() : posts.filter(p => p.tag === currentFilter);
+  const q = currentSearch.trim().toLowerCase();
+  if (q) {
+    list = list.filter(p =>
+      (p.title || '').toLowerCase().includes(q) ||
+      (p.content || '').toLowerCase().includes(q) ||
+      (p.author || '').toLowerCase().includes(q) ||
+      (p.tag || '').toLowerCase().includes(q)
+    );
+  }
+  if (currentSort === 'antiguos') {
+    list.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  } else if (currentSort === 'leidos') {
+    list.sort((a, b) => (b.views || 0) - (a.views || 0));
+  } else if (currentSort === 'gustados') {
+    list.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+  } else if (currentSort === 'comentados') {
+    list.sort((a, b) => ((b.comments ? b.comments.length : 0) - (a.comments ? a.comments.length : 0)));
+  }
+  return list;
+}
+
+function renderPosts() {
+  const grid = document.getElementById('postsGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  const filtered = getFilteredAndSortedPosts();
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty"><div class="empty-icon">◌</div><p>No se encontraron ecos con esos criterios.</p></div>`;
+    return;
+  }
+  initRevealObserver();
+  filtered.forEach((post, i) => {
+    const card = document.createElement('article');
+    card.className = 'post-card';
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.style.transitionDelay = (i * 0.025) + 's';
+    card.onclick = () => openReader(post.id);
+    card.onkeydown = e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openReader(post.id); }
+    };
+    const initial = (post.author || 'A')[0].toUpperCase();
+    const isMine = canEdit(post);
+    const safeCover = encodeURI(post.cover || COVERS[0]).replace(/'/g, '%27');
+    card.innerHTML = `
+      ${isMine ? '<div class="author-badge">Tu eco</div>' : ''}
+      <div class="post-cover" style="background-image:url('${safeCover}')"></div>
+      <div class="post-body">
+        <div class="post-tag">${escapeHtml(post.tag)}</div>
+        <h2 class="post-title">${escapeHtml(post.title)}</h2>
+        <p class="post-excerpt">${escapeHtml(post.content)}</p>
+        <div class="post-meta">
+          <div class="post-author"><div class="avatar">${initial}</div><span>${escapeHtml(post.author)}</span></div>
+          <div class="post-stats">
+            <span class="stat-badge ${post.likedByMe ? 'liked' : ''}"><span class="heart-icon">${post.likedByMe ? '❤' : '♡'}</span>${post.likes || 0}</span>
+            <span>👁 ${post.views || 0}</span>
+            <span>💬 ${post.comments ? post.comments.length : 0}</span>
+          </div>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+    attachTilt(card);
+    revealObserver.observe(card);
+  });
+  emitEvent('ecos:posts-rendered', filtered);
+}
+
+/* ============================================
+   LECTOR, LIKES Y COMENTARIOS
+   ============================================ */
+async function openReader(id) {
+  const post = posts.find(p => p.id === id);
+  if (!post) return;
+  currentPostId = id;
+  history.replaceState(null, '', '#' + encodeURIComponent(id));
+
+  try {
+    let vistos = JSON.parse(localStorage.getItem('ecos_vistos') || '[]');
+    if (!vistos.includes(id)) {
+      post.views = (post.views || 0) + 1;
+      vistos.push(id);
+      if (vistos.length > 500) vistos = vistos.slice(-500);
+      localStorage.setItem('ecos_vistos', JSON.stringify(vistos));
+      if (supabaseClient && !dbIsEmpty) {
+        supabaseClient.rpc('increment_post_views', { p_post_id: id }).then(() => {});
+      }
+    }
+  } catch (e) {}
+
+  const safeCover = encodeURI(post.cover || COVERS[0]).replace(/'/g, '%27');
+  document.getElementById('readerCover').style.backgroundImage = `url('${safeCover}')`;
+  document.getElementById('readerTag').textContent = post.tag;
+  document.getElementById('readerTitle').textContent = post.title;
+  document.getElementById('readerAuthor').textContent = post.author;
+  document.getElementById('readerDate').textContent = formatLongDate(post.date);
+  document.getElementById('readerAvatar').textContent = (post.author || 'A')[0].toUpperCase();
+  document.getElementById('readerContent').textContent = post.content;
+
+  if (currentWriter && !document.getElementById('commentName').value) {
+    document.getElementById('commentName').value = currentWriter;
+  }
+
+  updateReaderStats(post);
+  renderReaderActions(post);
+  renderComments(post);
+  document.getElementById('readerOverlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+  renderPosts();
+  emitEvent('ecos:reader-opened', post);
+}
+
+function updateReaderStats(post) {
+  document.getElementById('readerStats').innerHTML = `
+    <span class="stat-badge">👁 ${post.views || 0} visualizaciones</span>
+    <span class="stat-badge ${post.likedByMe ? 'liked' : ''}"><span class="heart-icon">${post.likedByMe ? '❤' : '♡'}</span> ${post.likes || 0} me gusta</span>
+    <span class="stat-badge">💬 ${post.comments ? post.comments.length : 0} comentarios</span>`;
+}
+
+function renderReaderActions(post) {
+  const c = document.getElementById('readerActions');
+  const editable = canEdit(post);
+  c.innerHTML = `
+    <button class="action-btn ${post.likedByMe ? 'liked' : ''}" onclick="toggleLike()">
+      <span class="heart-icon">${post.likedByMe ? '❤' : '♡'}</span> ${post.likedByMe ? 'Te gusta' : 'Me gusta'}
+    </button>
+    <button class="action-btn" onclick="sharePost('${post.id}')">🔗 Compartir enlace</button>
+    ${editable ? `
+      <button class="action-btn" onclick="openEdit('${post.id}')">✎ Editar</button>
+      <button class="action-btn danger" onclick="confirmDelete('${post.id}')">🗑 Eliminar</button>` : ''}`;
+  emitEvent('ecos:reader-actions-rendered', post);
+}
+
+function sharePost(id) {
+  const post = posts.find(p => p.id === id);
+  if (!post) return;
+  const shareUrl = `${window.location.origin}${window.location.pathname}#${encodeURIComponent(id)}`;
+  const text = `"${post.title}" — Ecos del Interior\n${shareUrl}`;
+  if (navigator.share) {
+    navigator.share({ title: post.title, text: `"${post.title}" — Ecos del Interior`, url: shareUrl }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(text).then(() => showToast('Enlace copiado al portapapeles ✓'));
+  }
+}
+
+function closeReader() {
+  document.getElementById('readerOverlay').classList.remove('show');
+  document.body.style.overflow = '';
+  currentPostId = null;
+  if (window.location.hash) {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+  emitEvent('ecos:reader-closed');
+}
+
+async function toggleLike() {
+  if (!currentPostId) return;
+  const post = posts.find(p => p.id === currentPostId);
+  if (!post) return;
+
+  const wasLiked = post.likedByMe;
+  post.likedByMe = !wasLiked;
+  post.likes = wasLiked ? Math.max(0, (post.likes || 0) - 1) : (post.likes || 0) + 1;
+  updateReaderStats(post);
+  renderReaderActions(post);
+  renderPosts();
+
+  if (supabaseClient && !dbIsEmpty) {
+    const visitorId = getVisitorId();
+    try {
+      if (post.likedByMe) {
+        await supabaseClient.from('post_likes').insert({ post_id: post.id, visitor_id: visitorId });
+      } else {
+        await supabaseClient.from('post_likes').delete().eq('post_id', post.id).eq('visitor_id', visitorId);
+      }
+    } catch (e) {
+      console.warn('Error sincronizando like:', e);
+    }
+  }
+}
+
+function renderComments(post) {
+  const list = document.getElementById('commentsList');
+  const countEl = document.getElementById('commentCount');
+  if (!list || !countEl) return;
+  const comments = post.comments || [];
+  countEl.textContent = comments.length;
+  list.innerHTML = '';
+  if (comments.length === 0) {
+    list.innerHTML = `<p style="color:var(--text-faint);font-size:.88rem;font-style:italic;margin-bottom:1rem">Sé el primero en dejar tu eco.</p>`;
+    return;
+  }
+  comments.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'comment';
+    const allowDel = canDeleteComment(c, post);
+    div.innerHTML = `
+      <div class="comment-head">
+        <div class="avatar">${(c.author || 'A')[0].toUpperCase()}</div>
+        <span class="comment-author">${escapeHtml(c.author)}</span>
+        <span class="comment-date">${formatDate(c.date)}</span>
+        ${allowDel ? `<button class="comment-delete" aria-label="Eliminar comentario" onclick="event.stopPropagation();deleteComment('${c.id}')">✕</button>` : ''}
+      </div>
+      <div class="comment-text">${escapeHtml(c.text)}</div>`;
+    list.appendChild(div);
+  });
+}
+
+async function addComment() {
+  if (!currentPostId) return;
+  const nameInput = document.getElementById('commentName');
+  const textInput = document.getElementById('commentText');
+  const btn = document.getElementById('commentSubmitBtn');
+  const name = nameInput.value.trim() || currentWriter || 'Anónimo';
+  const text = textInput.value.trim();
+  if (!text) { showToast('Escribe algo antes de publicar.'); return; }
+
+  const post = posts.find(p => p.id === currentPostId);
+  if (!post) return;
+
+  if (btn) { btn.disabled = true; btn.textContent = 'Publicando…'; }
+  try {
+    if (supabaseClient && !dbIsEmpty) {
+      const { data, error } = await supabaseClient
+        .from('comments')
+        .insert({
+          post_id: post.id,
+          author_id: (currentRole === 'writer' && currentUser) ? currentUser.id : null,
+          visitor_id: getVisitorId(),
+          author_name: name,
+          content: text
+        })
+        .select()
+        .single();
+      if (error) throw error;
+      if (!post.comments) post.comments = [];
+      post.comments.push({
+        id: data.id,
+        author_id: data.author_id,
+        author: data.author_name,
+        text: data.content,
+        date: (data.created_at || '').slice(0, 10)
+      });
+    } else {
+      if (!post.comments) post.comments = [];
+      post.comments.push({
+        id: 'c-' + Date.now(),
+        author_id: currentUser?.id || null,
+        author: name,
+        text,
+        date: new Date().toISOString().slice(0, 10)
+      });
+    }
+    textInput.value = '';
+    renderComments(post);
+    updateReaderStats(post);
+    renderPosts();
+    showToast('Comentario publicado ✓');
+    if (window.ecosFeatures?.registrarActividad) window.ecosFeatures.registrarActividad('comentario');
+  } catch (e) {
+    showToast('Error al comentar: ' + (e.message || 'Intenta de nuevo'));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Publicar comentario'; }
+  }
+}
+
+async function deleteComment(commentId) {
+  if (!currentPostId) return;
+  const post = posts.find(p => p.id === currentPostId);
+  if (!post || !post.comments) return;
+  const comment = post.comments.find(c => String(c.id) === String(commentId));
+  if (!canDeleteComment(comment, post)) {
+    showToast('No tienes permiso para eliminar este comentario.');
+    return;
+  }
+
+  try {
+    if (supabaseClient && !dbIsEmpty) {
+      if (currentRole === 'admin') {
+        await adminAction('delete_comment', { id: commentId });
+      } else {
+        const { error } = await supabaseClient.from('comments').delete().eq('id', commentId);
+        if (error) throw error;
+      }
+    }
+    post.comments = post.comments.filter(c => String(c.id) !== String(commentId));
+    renderComments(post);
+    updateReaderStats(post);
+    renderPosts();
+    showToast('Comentario eliminado');
+  } catch (e) {
+    showToast('Error al eliminar comentario');
+  }
+}
+
+/* ============================================
+   COMPOSITOR Y EDICIÓN DE ECOS
+   ============================================ */
+function openComposer() {
+  if (!canPublish()) { showToast('Accede como escritor para publicar.'); return; }
+  editingPostId = null;
+  document.getElementById('composerTitle').textContent = 'Publicar un nuevo eco';
+  document.getElementById('composerSub').textContent = 'Al publicar, la IA generará un aforismo a partir de tu texto.';
+  document.getElementById('publishBtn').textContent = 'Publicar';
+  document.getElementById('newAuthor').value = currentWriter || '';
+  document.getElementById('newTitle').value = '';
+  document.getElementById('newContent').value = '';
+  document.getElementById('newTag').value = 'filosofía';
+  renderCoverPresets(COVERS[0]);
+  selectedCover = COVERS[0];
+  document.getElementById('composerOverlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function openEdit(id) {
+  const post = posts.find(p => p.id === id);
+  if (!post || !canEdit(post)) return;
+  editingPostId = id;
+  document.getElementById('composerTitle').textContent = 'Editar eco';
+  document.getElementById('composerSub').textContent = 'Modifica lo que necesites.';
+  document.getElementById('publishBtn').textContent = 'Guardar cambios';
+  document.getElementById('newAuthor').value = post.author;
+  document.getElementById('newTitle').value = post.title;
+  document.getElementById('newContent').value = post.content;
+  document.getElementById('newTag').value = post.tag;
+  selectedCover = post.cover;
+  renderCoverPresets(post.cover);
+  closeReader();
+  document.getElementById('composerOverlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function renderCoverPresets(selected) {
+  const presets = document.getElementById('coverPresets');
+  if (!presets) return;
+  presets.innerHTML = '';
+  COVERS.forEach(url => {
+    const div = document.createElement('div');
+    div.className = 'cover-opt' + (url === selected ? ' selected' : '');
+    div.style.backgroundImage = `url('${url}')`;
+    div.onclick = () => {
+      document.querySelectorAll('.cover-opt').forEach(el => el.classList.remove('selected'));
+      div.classList.add('selected');
+      selectedCover = url;
+    };
+    presets.appendChild(div);
+  });
+}
+
+function closeComposer() {
+  document.getElementById('composerOverlay').classList.remove('show');
+  document.body.style.overflow = '';
+  editingPostId = null;
+}
+
+async function publishPost() {
+  if (!canPublish()) { showToast('No tienes permiso para publicar.'); return; }
+  const author = document.getElementById('newAuthor').value.trim() || currentWriter || 'Anónimo';
+  const title = document.getElementById('newTitle').value.trim();
+  const tag = document.getElementById('newTag').value;
+  const content = document.getElementById('newContent').value.trim();
+  const btn = document.getElementById('publishBtn');
+
+  if (!title || !content) { showToast('El título y el texto son obligatorios.'); return; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
+
+  try {
+    if (editingPostId) {
+      const post = posts.find(p => p.id === editingPostId);
+      if (!post || !canEdit(post)) throw new Error('Sin permisos');
+
+      if (currentRole === 'admin') {
+        await adminAction('upsert_post', {
+          id: editingPostId,
+          author_name: author,
+          tag,
+          title,
+          content,
+          cover: selectedCover
+        });
+      } else if (supabaseClient) {
+        const { error } = await supabaseClient
+          .from('posts')
+          .update({ author_name: author, tag, title, content, cover: selectedCover, updated_at: new Date().toISOString() })
+          .eq('id', editingPostId);
+        if (error) throw error;
+      }
+
+      await loadAllData();
+      showToast('Eco actualizado ✓');
+      closeComposer();
+      if (currentView === 'map') buildMap();
+      return;
+    }
+
+    const newId = 'post-' + Date.now();
+    if (currentRole === 'admin') {
+      await adminAction('upsert_post', {
+        id: newId,
+        author_name: author,
+        tag,
+        title,
+        content,
+        cover: selectedCover
+      });
+    } else if (supabaseClient && currentUser) {
+      const { error } = await supabaseClient.from('posts').insert({
+        id: newId,
+        author_id: currentUser.id,
+        author_name: author,
+        tag,
+        title,
+        content,
+        cover: selectedCover
+      });
+      if (error) throw error;
+    }
+
+    if (window.ecosFeatures?.registrarActividad) window.ecosFeatures.registrarActividad('eco');
+    await loadAllData();
+    showToast('Tu eco ha sido publicado ✓');
+    closeComposer();
+    const createdPost = posts.find(p => p.id === newId) || { id: newId, title, content };
+    await addAforismoForPost(createdPost);
+    if (currentView === 'map') buildMap();
+  } catch (e) {
+    showToast('Error al publicar: ' + (e.message || 'Intenta de nuevo'));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = editingPostId ? 'Guardar cambios' : 'Publicar'; }
+  }
+}
+
+let postToDelete = null;
+function confirmDelete(id) {
+  const post = posts.find(p => p.id === id);
+  if (!post || !canEdit(post)) { showToast('No puedes eliminar este eco.'); return; }
+  postToDelete = id;
+  document.getElementById('confirmTitle').textContent = '¿Eliminar este eco?';
+  document.getElementById('confirmText').textContent = 'Esta acción no se puede deshacer.';
+  document.getElementById('confirmYes').textContent = 'Sí, eliminar';
+  document.getElementById('confirmYes').onclick = doDelete;
+  document.getElementById('confirmOverlay').classList.add('show');
+}
+
+async function doDelete() {
+  if (!postToDelete) return;
+  const targetId = postToDelete;
+  closeConfirm();
+  try {
+    if (currentRole === 'admin') {
+      await adminAction('delete_post', { id: targetId });
+    } else if (supabaseClient) {
+      const { error } = await supabaseClient.from('posts').delete().eq('id', targetId);
+      if (error) throw error;
+    }
+    closeReader();
+    await loadAllData();
+    showToast('Eco eliminado');
+    if (currentView === 'map') buildMap();
+  } catch (e) {
+    showToast('Error al eliminar: ' + e.message);
+  }
+}
+
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('show');
+  postToDelete = null;
+}
+
+/* ============================================
+   FILTROS Y MAPA MENTAL
+   ============================================ */
+function setFilter(filter) {
+  currentFilter = filter;
+  document.querySelectorAll('.chip').forEach(el => {
+    el.classList.toggle('active', el.dataset.filter === filter);
+  });
+  renderPosts();
+}
+
+function setView(view) {
+  currentView = view;
+  document.getElementById('viewPosts').classList.toggle('active', view === 'posts');
+  document.getElementById('viewMap').classList.toggle('active', view === 'map');
+  document.getElementById('filtersBar').style.display = view === 'posts' ? 'flex' : 'none';
+  document.getElementById('postsGrid').style.display = view === 'posts' ? 'grid' : 'none';
+  document.getElementById('mindmapContainer').style.display = view === 'map' ? 'block' : 'none';
+
+  const searchBar = document.getElementById('searchBarExt');
+  if (searchBar) searchBar.style.display = view === 'posts' ? 'flex' : 'none';
+
+  if (view === 'map') {
+    if (window.ecosFeatures?.registrarActividad) window.ecosFeatures.registrarActividad('mapa');
+    setTimeout(() => { resizeCanvas(); buildMap(); }, 50);
+  } else if (mapAnimId) {
+    cancelAnimationFrame(mapAnimId);
+    mapAnimId = null;
+  }
+}
+
+function setMapTool(tool, btn) {
+  mapTool = tool;
+  document.querySelectorAll('.map-tool[data-tool]').forEach(el => el.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  buildMap();
+}
+
+const CONCEPTS = {
+  'Aislamiento': ['aislamiento','silencio','soledad','solo','solitario','marginad','excluid','encerrad'],
+  'Dolor': ['dolor','sufrimiento','sufrir','herida','lastima','padecer'],
+  'Memoria': ['memoria','recuerdo','olvido','recordar','olvidar'],
+  'Deseo': ['deseo','anhelo','ansia','aspira','querer','apetito'],
+  'Miedo': ['miedo','temor','terror','amenaza','peligro','angustia'],
+  'Voluntad': ['voluntad','volición','impulso','decisión'],
+  'Conciencia': ['conciencia','consciente','darse cuenta','percibir','despertar','lucidez'],
+  'Transformación': ['cambio','transforma','metamorfosis','renovación','evoluc'],
+  'Necesidad': ['necesidad','carencia','falta','vacío','escasez','privación'],
+  'Identidad': ['identidad','autoimagen','personalidad','sí mismo','ego'],
+  'Relación': ['relación','vínculo','reciprocidad','amor','convivencia'],
+  'Verdad': ['verdad','autenticidad','realidad','verdadero'],
+  'Creencia': ['creencia','prejuicio','ideología','filtro','dogma'],
+  'Resiliencia': ['resiliencia','adversidad','superación','resistencia'],
+  'Insatisfacción': ['insatisfacción','descontento','desasosiego'],
+  'Emoción': ['emoción','sentimiento','afecto','pasión'],
+  'Cognición': ['cognición','pensamiento','razón','conceptualiz','análisis']
+};
+
+const mapCanvas = document.getElementById('mindmapCanvas');
+const mapCtx = mapCanvas ? mapCanvas.getContext('2d') : null;
+let mapNodes = [], mapEdges = [], mapAnimId = null;
+let mapCamera = { x: 0, y: 0, zoom: 1 };
+let mapDragging = false, mapLastMouse = { x: 0, y: 0 };
+let mapHoveredNode = null, mapClickedNode = null;
+let mapWidth = 1200, mapHeight = 600;
+const CATEGORY_COLORS = {
+  'filosofía': '#e0b84a',
+  'psique': '#c98bb8',
+  'existencia': '#7ac9a9',
+  'voluntad': '#c98b6b',
+  'conciencia': '#8bb8c9'
+};
+
+function resizeCanvas() {
+  if (!mapCanvas || !mapCtx) return;
+  const rect = mapCanvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  mapCanvas.width = rect.width * dpr;
+  mapCanvas.height = rect.height * dpr;
+  mapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  mapWidth = rect.width;
+  mapHeight = rect.height;
+}
+
+function buildMap() {
+  if (currentView !== 'map' || !mapCanvas) return;
+  resizeCanvas();
+  mapNodes = [];
+  mapEdges = [];
+  const centerNode = { id: 'center', label: 'Ecos del Interior', type: 'center', x: mapWidth / 2, y: mapHeight / 2, vx: 0, vy: 0, r: 44 };
+  mapNodes.push(centerNode);
+  const categories = ['filosofía', 'psique', 'existencia', 'voluntad', 'conciencia'];
+  const catMap = {};
+  categories.forEach((cat, i) => {
+    const angle = (i / categories.length) * Math.PI * 2 - Math.PI / 2;
+    const radius = Math.min(mapWidth, mapHeight) * 0.28;
+    const node = { id: 'cat-' + cat, label: cat, type: 'category', cat, x: centerNode.x + Math.cos(angle) * radius, y: centerNode.y + Math.sin(angle) * radius, vx: 0, vy: 0, r: 30 };
+    mapNodes.push(node);
+    catMap[cat] = node;
+    mapEdges.push({ source: centerNode, target: node, kind: 'cat' });
+  });
+
+  const postNodes = {};
+  const postsFiltered = mapTool === 'all' ? posts : posts.filter(p => p.tag === mapTool);
+  postsFiltered.forEach(p => {
+    const cat = catMap[p.tag] || centerNode;
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 130 + Math.random() * 90;
+    const node = { id: 'post-' + p.id, label: p.title, shortLabel: p.title.split(':')[0], type: 'post', postId: p.id, cat: p.tag, x: cat.x + Math.cos(angle) * dist, y: cat.y + Math.sin(angle) * dist, vx: 0, vy: 0, r: 16 };
+    mapNodes.push(node);
+    postNodes[p.id] = node;
+    mapEdges.push({ source: cat, target: node, kind: 'post' });
+  });
+
+  const conceptMatches = {};
+  Object.keys(CONCEPTS).forEach(c => conceptMatches[c] = []);
+  postsFiltered.forEach(p => {
+    const text = (p.title + ' ' + p.content).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    Object.keys(CONCEPTS).forEach(concept => {
+      const matched = CONCEPTS[concept].some(kw => text.includes(kw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')));
+      if (matched) conceptMatches[concept].push(p.id);
+    });
+  });
+
+  const conceptNodes = {};
+  Object.keys(conceptMatches).forEach(concept => {
+    const ids = conceptMatches[concept];
+    if (ids.length < 2) return;
+    const angle = Math.random() * Math.PI * 2;
+    const dist = Math.min(mapWidth, mapHeight) * 0.42;
+    const node = { id: 'concept-' + concept, label: concept, type: 'concept', x: centerNode.x + Math.cos(angle) * dist, y: centerNode.y + Math.sin(angle) * dist, vx: 0, vy: 0, r: 20 };
+    mapNodes.push(node);
+    conceptNodes[concept] = node;
+    ids.forEach(pid => { if (postNodes[pid]) mapEdges.push({ source: postNodes[pid], target: node, kind: 'concept' }); });
+  });
+
+  document.getElementById('statPosts').textContent = postsFiltered.length;
+  document.getElementById('statConcepts').textContent = Object.keys(conceptNodes).length;
+  document.getElementById('statLinks').textContent = mapEdges.length;
+
+  mapNodes.forEach(n => { if (n.type !== 'center') { n.vx = (Math.random() - 0.5) * 3; n.vy = (Math.random() - 0.5) * 3; } });
+  mapCamera = { x: 0, y: 0, zoom: 1 };
+  for (let i = 0; i < 180; i++) simulateMapStep();
+  if (mapAnimId) cancelAnimationFrame(mapAnimId);
+  runMapLoop();
+}
+
+function simulateMapStep() {
+  const repulsion = 14000, springK = 0.008, damping = 0.85, gravity = 0.0009, maxVel = 12;
+  mapNodes.forEach(n => { n.fx = 0; n.fy = 0; });
+  for (let i = 0; i < mapNodes.length; i++) {
+    for (let j = i + 1; j < mapNodes.length; j++) {
+      const a = mapNodes[i], b = mapNodes[j];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      let d2 = dx * dx + dy * dy;
+      if (d2 < 1) d2 = 1;
+      const d = Math.sqrt(d2);
+      const f = repulsion / d2;
+      const fx = (dx / d) * f, fy = (dy / d) * f;
+      a.fx -= fx; a.fy -= fy; b.fx += fx; b.fy += fy;
+    }
+  }
+  mapEdges.forEach(e => {
+    const a = e.source, b = e.target;
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const d = Math.sqrt(dx * dx + dy * dy) || 1;
+    let desired = 150;
+    if (e.kind === 'cat') desired = 170;
+    if (e.kind === 'concept') desired = 180;
+    const force = (d - desired) * springK;
+    const fx = (dx / d) * force, fy = (dy / d) * force;
+    a.fx += fx; a.fy += fy; b.fx -= fx; b.fy -= fy;
+  });
+  mapNodes.forEach(n => {
+    if (n.type === 'center') return;
+    n.fx += (mapWidth / 2 - n.x) * gravity;
+    n.fy += (mapHeight / 2 - n.y) * gravity;
+    n.vx = (n.vx + n.fx) * damping;
+    n.vy = (n.vy + n.fy) * damping;
+    const sp = Math.sqrt(n.vx * n.vx + n.vy * n.vy);
+    if (sp > maxVel) { n.vx = (n.vx / sp) * maxVel; n.vy = (n.vy / sp) * maxVel; }
+    n.x += n.vx; n.y += n.vy;
+  });
+}
+
+function runMapLoop() {
+  let frame = 0;
+  function loop() {
+    if (currentView !== 'map') { mapAnimId = null; return; }
+    frame++;
+    if (frame < 200) simulateMapStep();
+    drawMap();
+    mapAnimId = requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+function drawMap() {
+  if (!mapCtx) return;
+  const currentTheme = document.documentElement.getAttribute('data-theme') || 'night';
+  const isDark = ['dark', 'night', 'dusk'].includes(currentTheme);
+  mapCtx.clearRect(0, 0, mapWidth, mapHeight);
+  mapCtx.save();
+  mapCtx.translate(mapWidth / 2 + mapCamera.x, mapHeight / 2 + mapCamera.y);
+  mapCtx.scale(mapCamera.zoom, mapCamera.zoom);
+  mapCtx.translate(-mapWidth / 2, -mapHeight / 2);
+
+  mapEdges.forEach(e => {
+    const a = e.source, b = e.target;
+    const isHl = mapHoveredNode && (mapHoveredNode === a || mapHoveredNode === b);
+    let alpha = .18, width = 1, stroke = isDark ? 'rgba(201,162,39,.6)' : 'rgba(163,126,15,.6)';
+    if (e.kind === 'cat') { alpha = .35; width = 1.5; }
+    if (e.kind === 'concept') { alpha = .15; stroke = isDark ? 'rgba(169,122,201,.5)' : 'rgba(150,100,180,.5)'; }
+    if (isHl) { alpha = .9; width = 2.5; }
+    mapCtx.beginPath();
+    mapCtx.strokeStyle = stroke;
+    mapCtx.globalAlpha = alpha;
+    mapCtx.lineWidth = width;
+    mapCtx.moveTo(a.x, a.y);
+    mapCtx.lineTo(b.x, b.y);
+    mapCtx.stroke();
+  });
+
+  mapCtx.globalAlpha = 1;
+  mapNodes.forEach(n => {
+    const isHovered = mapHoveredNode === n;
+    let fill, stroke, textColor;
+    if (n.type === 'center') { fill = isDark ? '#c9a227' : '#a37e0f'; stroke = isDark ? '#e0b84a' : '#c9a227'; textColor = '#0a0a0c'; }
+    else if (n.type === 'category') { fill = CATEGORY_COLORS[n.cat] || '#e0b84a'; stroke = 'rgba(255,255,255,.3)'; textColor = '#0a0a0c'; }
+    else if (n.type === 'post') { fill = isDark ? '#7a9ec9' : '#4a7ab0'; stroke = 'rgba(122,158,201,.7)'; textColor = isDark ? '#e8e6e1' : '#1a1815'; }
+    else { fill = isDark ? '#a97ac9' : '#8555a8'; stroke = 'rgba(169,122,201,.7)'; textColor = isDark ? '#e8e6e1' : '#1a1815'; }
+
+    mapCtx.beginPath();
+    mapCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+    mapCtx.fillStyle = fill;
+    mapCtx.globalAlpha = isHovered ? 1 : 0.92;
+    mapCtx.fill();
+    mapCtx.globalAlpha = 1;
+    mapCtx.lineWidth = isHovered ? 2.5 : 1.5;
+    mapCtx.strokeStyle = stroke;
+    mapCtx.stroke();
+
+    const fs = n.type === 'center' ? 15 : n.type === 'category' ? 12 : n.type === 'concept' ? 11 : 10;
+    mapCtx.font = `${n.type === 'center' ? 'bold ' : ''}${fs}px sans-serif`;
+    mapCtx.textAlign = 'center';
+    mapCtx.textBaseline = 'middle';
+    if (n.type === 'center' || n.type === 'category') {
+      mapCtx.fillStyle = textColor;
+      mapCtx.fillText(n.label, n.x, n.y);
+    } else {
+      mapCtx.fillStyle = isDark ? '#e8e6e1' : '#1a1815';
+      mapCtx.globalAlpha = isHovered ? 1 : 0.75;
+      const lbl = n.type === 'post' ? (n.shortLabel || n.label).slice(0, 26) : n.label;
+      mapCtx.fillText(lbl, n.x, n.y + n.r + 14);
+      mapCtx.globalAlpha = 1;
+    }
+  });
+  mapCtx.restore();
+}
+
+function getMapMouse(e) {
+  const rect = mapCanvas.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+function hitTestNode(sx, sy) {
+  const wx = (sx - mapWidth / 2 - mapCamera.x) / mapCamera.zoom + mapWidth / 2;
+  const wy = (sy - mapHeight / 2 - mapCamera.y) / mapCamera.zoom + mapHeight / 2;
+  for (let i = mapNodes.length - 1; i >= 0; i--) {
+    const n = mapNodes[i];
+    const dx = wx - n.x, dy = wy - n.y;
+    const hitRadius = n.r + 8;
+    if (dx * dx + dy * dy <= hitRadius * hitRadius) return n;
+  }
+  return null;
+}
+
+function resetMapView() {
+  mapCamera = { x: 0, y: 0, zoom: 1 };
+  buildMap();
+  showToast('Vista recentrada');
+}
+
+if (mapCanvas) {
+  mapCanvas.addEventListener('mousedown', e => {
+    const { x, y } = getMapMouse(e);
+    const hit = hitTestNode(x, y);
+    if (hit) mapClickedNode = hit;
+    else { mapDragging = true; mapLastMouse = { x: e.clientX, y: e.clientY }; }
+  });
+  mapCanvas.addEventListener('mousemove', e => {
+    const { x, y } = getMapMouse(e);
+    if (mapDragging) {
+      mapCamera.x += e.clientX - mapLastMouse.x;
+      mapCamera.y += e.clientY - mapLastMouse.y;
+      mapLastMouse = { x: e.clientX, y: e.clientY };
+      return;
+    }
+    mapHoveredNode = hitTestNode(x, y);
+    mapCanvas.style.cursor = mapHoveredNode ? 'pointer' : 'grab';
+  });
+  mapCanvas.addEventListener('mouseup', e => {
+    const { x, y } = getMapMouse(e);
+    const hit = hitTestNode(x, y);
+    if (hit && mapClickedNode === hit && hit.type === 'post' && hit.postId) openReader(hit.postId);
+    mapClickedNode = null;
+    mapDragging = false;
+  });
+  mapCanvas.addEventListener('mouseleave', () => { mapDragging = false; mapClickedNode = null; });
+  mapCanvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    mapCamera.zoom = Math.max(0.35, Math.min(2.5, mapCamera.zoom * (e.deltaY < 0 ? 1.12 : 0.9)));
+  }, { passive: false });
+
+  let touchState = { isPanning: false, isPinching: false, lastX: 0, lastY: 0, startDist: 0, startZoom: 1, tapStartTime: 0, tapStartX: 0, tapStartY: 0, moved: false };
+  mapCanvas.addEventListener('touchstart', e => {
+    e.preventDefault();
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      touchState = { ...touchState, isPanning: true, isPinching: false, lastX: t.clientX, lastY: t.clientY, tapStartTime: Date.now(), tapStartX: t.clientX, tapStartY: t.clientY, moved: false };
+    } else if (e.touches.length === 2) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      touchState.isPanning = false;
+      touchState.isPinching = true;
+      touchState.startDist = Math.sqrt(dx * dx + dy * dy);
+      touchState.startZoom = mapCamera.zoom;
+    }
+  }, { passive: false });
+  mapCanvas.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (touchState.isPanning && e.touches.length === 1) {
+      const t = e.touches[0];
+      const dx = t.clientX - touchState.lastX, dy = t.clientY - touchState.lastY;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) touchState.moved = true;
+      mapCamera.x += dx; mapCamera.y += dy;
+      touchState.lastX = t.clientX; touchState.lastY = t.clientY;
+    } else if (touchState.isPinching && e.touches.length === 2) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      mapCamera.zoom = Math.max(0.35, Math.min(2.5, touchState.startZoom * (dist / touchState.startDist)));
+    }
+  }, { passive: false });
+  mapCanvas.addEventListener('touchend', e => {
+    e.preventDefault();
+    if (touchState.isPanning && !touchState.moved && e.touches.length === 0 && (Date.now() - touchState.tapStartTime) < 350) {
+      const rect = mapCanvas.getBoundingClientRect();
+      const hit = hitTestNode(touchState.tapStartX - rect.left, touchState.tapStartY - rect.top);
+      if (hit && hit.type === 'post' && hit.postId) openReader(hit.postId);
+      else if (hit) showToast(hit.label);
+    }
+    if (e.touches.length === 0) { touchState.isPanning = false; touchState.isPinching = false; }
+  }, { passive: false });
+}
+
+/* ============================================
+   UTILIDADES Y SESIÓN INICIAL
+   ============================================ */
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+
+function formatDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso + 'T00:00:00');
+  const m = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return `${d.getDate()} ${m[d.getMonth()]}`;
+}
+
+function formatLongDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso + 'T00:00:00');
+  const m = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  return `${d.getDate()} de ${m[d.getMonth()]}, ${d.getFullYear()}`;
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+async function checkSession() {
+  const token = getAdminToken();
+  if (token) {
+    currentUser = { email: 'admin@local', id: 'admin' };
+    currentProfile = { display_name: 'Administrador', role: 'admin' };
+    currentRole = 'admin';
+    currentWriter = 'Administrador';
+    await onAuthStateUpdated();
+    return;
+  }
+  localStorage.removeItem('ecos_admin_session');
+
+  if (!supabaseClient) return;
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (session) {
+      currentUser = session.user;
+      const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', session.user.id).single();
+      currentProfile = profile;
+      currentRole = profile?.role || 'writer';
+      currentWriter = profile?.display_name || session.user.email?.split('@')[0] || 'Escritor';
+      await onAuthStateUpdated();
+    }
+  } catch (e) {
+    console.warn('checkSession error:', e);
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeReader();
+    closeComposer();
+    closeConfirm();
+    closeRoleModal();
+    closeAuthChoice();
+  }
+});
+
+window.addEventListener('resize', () => {
+  if (currentView === 'map') resizeCanvas();
+});
+
+(async function bootstrap() {
+  initTheme();
+  document.getElementById('year').textContent = new Date().getFullYear();
+  createParticlesIn('heroParticles', 22);
+  await loadAllData();
+  await checkSession();
+  if (currentRole === 'admin' && dbIsEmpty) {
+    await seedDatabaseIfEmpty();
+  }
+  if (window.location.hash && window.location.hash.length > 1) {
+    const targetId = decodeURIComponent(window.location.hash.slice(1));
+    if (posts.some(p => p.id === targetId)) {
+      openReader(targetId);
+    }
+  }
+})();
+</script>
+<script src="/features.js"></script>
+</body>
+</html>
