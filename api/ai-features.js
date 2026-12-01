@@ -1,46 +1,47 @@
-// api/ai-features.js
-// Maneja todas las features de IA: socrático, junguiano, oráculo,
-// contradicciones, traducción y debates.
+ import { configurarCORS, validarOrigen } from './_auth.js';
 
 export default async function handler(request, response) {
+  configurarCORS(request, response);
+  if (request.method === 'OPTIONS') return response.status(200).end();
   if (request.method !== 'POST') {
     return response.status(405).json({ error: 'Método no permitido' });
   }
-
-  response.setHeader('Access-Control-Allow-Origin', '*');
-  response.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  response.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (!validarOrigen(request)) {
+    return response.status(403).json({ error: 'Origen no autorizado' });
+  }
 
   const { mode, titulo, contenido, extra } = request.body || {};
-
   if (!mode || typeof mode !== 'string') {
     return response.status(400).json({ error: 'Falta el modo' });
   }
 
+  const textoSeguro = String(contenido || '').slice(0, 8000);
+  const tituloSeguro = String(titulo || '').slice(0, 200);
+
   const prompts = {
     socratico: {
       system: 'Eres un filósofo socrático. A partir del texto que recibes, formula exactamente 3 preguntas incisivas que inviten al autor a profundizar, cuestionar sus supuestos y explorar contradicciones. Devuelve SOLO un JSON: {"preguntas":["...","...","..."]}',
-      user: `Título: ${titulo}\n\nTexto: ${contenido}\n\nFormula 3 preguntas socráticas en español.`
+      user: `Título: ${tituloSeguro}\n\nTexto: ${textoSeguro}\n\nFormula 3 preguntas socráticas en español.`
     },
     junguiano: {
       system: 'Eres un analista junguiano. Analiza el texto y devuelve SOLO un JSON: {"arquetipo":"El Sabio|El Huérfano|El Guerrero|El Mago|El Amante|El Bufón|El Gobernante|El Explorador","sombra":"...una frase describiendo la sombra proyectada...","integracion":"...una frase con una sugerencia de integración..."}',
-      user: `Título: ${titulo}\n\nTexto: ${contenido}\n\nAnaliza arquetipo, sombra e integración.`
+      user: `Título: ${tituloSeguro}\n\nTexto: ${textoSeguro}\n\nAnaliza arquetipo, sombra e integración.`
     },
     oraculo: {
       system: 'Eres un oráculo filosófico. El usuario te hace una pregunta personal. Responde con sabiduría poética y profunda, citando perspectivas filosóficas. Máximo 200 palabras. Sin comillas, sin prefijos.',
-      user: `Pregunta del usuario: ${contenido}\n\nContexto adicional: ${extra || 'Ninguno'}`
+      user: `Pregunta del usuario: ${textoSeguro}\n\nContexto adicional: ${String(extra || 'Ninguno').slice(0, 1000)}`
     },
     contradicciones: {
       system: 'Recibes varios textos de un mismo autor. Identifica hasta 3 contradicciones o tensiones internas entre ellos. Devuelve SOLO un JSON: {"contradicciones":[{"frase":"...","explicacion":"..."}]}. Si no hay contradicciones, devuelve {"contradicciones":[]}.',
-      user: `Textos:\n\n${contenido}\n\nDetecta contradicciones.`
+      user: `Textos:\n\n${textoSeguro}\n\nDetecta contradicciones.`
     },
     traduccion: {
       system: 'Traduce el texto a los siguientes idiomas. Devuelve SOLO un JSON: {"en":"...","fr":"...","pt":"...","it":"...","de":"..."}',
-      user: `Título: ${titulo}\n\nTexto: ${contenido}\n\nTraduce el título y el texto.`
+      user: `Título: ${tituloSeguro}\n\nTexto: ${textoSeguro}\n\nTraduce el título y el texto.`
     },
     debates: {
       system: 'Analiza el texto y detecta si genera debate o controversia. Devuelve SOLO un JSON: {"hayDebate":true|false,"tema":"...tema central del debate...","resumen":"...resumen en 2 frases..."}.',
-      user: `Título: ${titulo}\n\nTexto: ${contenido}\n\nAnaliza si genera debate.`
+      user: `Título: ${tituloSeguro}\n\nTexto: ${textoSeguro}\n\nAnaliza si genera debate.`
     }
   };
 
@@ -49,7 +50,6 @@ export default async function handler(request, response) {
     return response.status(400).json({ error: 'Modo no soportado: ' + mode });
   }
 
-  // Proveedores en orden
   const proveedores = [
     {
       nombre: 'groq',
@@ -94,11 +94,10 @@ export default async function handler(request, response) {
       }
     } catch (e) {
       console.warn(`Falló ${p.nombre}:`, e.message);
-      continue;
     }
   }
 
-  return response.status(500).json({ error: 'Ningún proveedor respondió' });
+  return response.status(502).json({ error: 'Ningún proveedor respondió a tiempo' });
 }
 
 async function llamarProveedor(p, prompt) {
@@ -138,23 +137,23 @@ async function llamarProveedor(p, prompt) {
   }
 
   const url = p.tipo === 'gemini' ? `${p.url}?key=${p.key}` : p.url;
-  const resp = await fetch(url, { method: 'POST', headers, body });
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers,
+    body,
+    signal: AbortSignal.timeout(4500)
+  });
+
   if (!resp.ok) {
     const errText = await resp.text();
     throw new Error(`Status ${resp.status}: ${errText.slice(0, 200)}`);
   }
+
   const data = await resp.json();
   let texto = '';
+  if (p.tipo === 'openai') texto = data.choices?.[0]?.message?.content || '';
+  else if (p.tipo === 'gemini') texto = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  else if (p.tipo === 'cohere') texto = data.text || '';
 
-  if (p.tipo === 'openai') {
-    texto = data.choices?.[0]?.message?.content || '';
-  } else if (p.tipo === 'gemini') {
-    texto = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-  } else if (p.tipo === 'cohere') {
-    texto = data.text || '';
-  }
-
-  // Limpiar posibles bloques ```json```
-  texto = texto.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
-  return texto;
+  return texto.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
 }
