@@ -1,11 +1,12 @@
-// api/verificar-admin.js
-import crypto from 'crypto';
+ import { configurarCORS, compararSeguro, generarTokenAdmin } from './_auth.js';
 
 const intentosFallidos = new Map();
 const MAX_INTENTOS = 5;
 const VENTANA_MS = 5 * 60 * 1000;
 
 export default async function handler(request, response) {
+  configurarCORS(request, response);
+  if (request.method === 'OPTIONS') return response.status(200).end();
   if (request.method !== 'POST') {
     return response.status(405).json({ valid: false, error: 'Método no permitido' });
   }
@@ -44,33 +45,17 @@ export default async function handler(request, response) {
 
   if (compararSeguro(password, adminPassword)) {
     intentosFallidos.delete(ip);
-    const expira = Date.now() + (7 * 24 * 60 * 60 * 1000); // 7 días
-    const token = generarToken(expira, adminPassword);
+    const expira = Date.now() + (7 * 24 * 60 * 60 * 1000);
+    const token = generarTokenAdmin(expira, adminPassword);
     return response.status(200).json({ valid: true, token, expira });
-  } else {
-    registro.count += 1;
-    intentosFallidos.set(ip, registro);
-    const restantes = Math.max(0, MAX_INTENTOS - registro.count);
-    return response.status(200).json({
-      valid: false,
-      error: 'Contraseña incorrecta',
-      intentosRestantes: restantes
-    });
   }
-}
 
-function compararSeguro(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string') return false;
-  if (a.length !== b.length) { b = a; }
-  let resultado = 0;
-  for (let i = 0; i < a.length; i++) {
-    resultado |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  }
-  return resultado === 0 && a.length === b.length;
-}
-
-function generarToken(expira, secret) {
-  const payload = `admin:${expira}`;
-  const firma = crypto.createHmac('sha256', secret).update(payload).digest('hex');
-  return Buffer.from(`${payload}:${firma}`).toString('base64');
+  registro.count += 1;
+  intentosFallidos.set(ip, registro);
+  const restantes = Math.max(0, MAX_INTENTOS - registro.count);
+  return response.status(401).json({
+    valid: false,
+    error: 'Contraseña incorrecta',
+    intentosRestantes: restantes
+  });
 }
