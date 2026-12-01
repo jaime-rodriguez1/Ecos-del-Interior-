@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -11,9 +11,6 @@
 <title>Ecos del Interior — Una Exploración Filosófica</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-/* ============================================
-   TEMAS: 4 estados (noche, día, amanecer, atardecer)
-   ============================================ */
 :root, [data-theme="dark"], [data-theme="night"]{
   --bg:#0a0a0c;--bg-soft:#121216;--surface:#17171c;--surface-2:#1e1e25;
   --border:#2a2a33;--text:#e8e6e1;--text-dim:#9a968e;--text-faint:#6b6760;
@@ -24,7 +21,6 @@
   --font-serif:'Georgia','Iowan Old Style','Palatino Linotype',serif;
   --font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
 }
-
 [data-theme="light"], [data-theme="day"]{
   --bg:#f5f3ee;--bg-soft:#ece9e2;--surface:#ffffff;--surface-2:#f9f7f3;
   --border:#ddd8ce;--text:#1a1815;--text-dim:#5c574f;--text-faint:#8a8479;
@@ -35,7 +31,6 @@
   --font-serif:'Georgia','Iowan Old Style','Palatino Linotype',serif;
   --font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
 }
-
 [data-theme="dawn"]{
   --bg:#fdf5f0;--bg-soft:#f8ebe3;--surface:#fffbf8;--surface-2:#fdf3ec;
   --border:#e8d4c8;--text:#2a1a15;--text-dim:#7a5a4a;--text-faint:#a89080;
@@ -46,7 +41,6 @@
   --font-serif:'Georgia','Iowan Old Style','Palatino Linotype',serif;
   --font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
 }
-
 [data-theme="dusk"]{
   --bg:#1a0f0a;--bg-soft:#231410;--surface:#2a1812;--surface-2:#331e16;
   --border:#4a2a1e;--text:#f0d9c8;--text-dim:#b89880;--text-faint:#7a5a48;
@@ -61,8 +55,8 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html{width:100%;height:100%;background:var(--bg);scroll-behavior:smooth}
 body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh;min-height:100dvh;width:100%;margin:0;padding:0;transition:background .5s,color .5s;overflow-x:hidden}
-[data-theme="dark"] body, [data-theme="night"] body{background-image:radial-gradient(circle at 15% 10%,rgba(201,162,39,.06),transparent 40%),radial-gradient(circle at 85% 80%,rgba(120,80,180,.05),transparent 45%);background-attachment:fixed}
-[data-theme="light"] body, [data-theme="day"] body{background-image:radial-gradient(circle at 15% 10%,rgba(163,126,15,.05),transparent 40%),radial-gradient(circle at 85% 80%,rgba(120,80,180,.04),transparent 45%);background-attachment:fixed}
+[data-theme="dark"] body,[data-theme="night"] body{background-image:radial-gradient(circle at 15% 10%,rgba(201,162,39,.06),transparent 40%),radial-gradient(circle at 85% 80%,rgba(120,80,180,.05),transparent 45%);background-attachment:fixed}
+[data-theme="light"] body,[data-theme="day"] body{background-image:radial-gradient(circle at 15% 10%,rgba(163,126,15,.05),transparent 40%),radial-gradient(circle at 85% 80%,rgba(120,80,180,.04),transparent 45%);background-attachment:fixed}
 [data-theme="dawn"] body{background-image:radial-gradient(circle at 15% 10%,rgba(201,107,58,.08),transparent 40%),radial-gradient(circle at 85% 80%,rgba(230,150,100,.05),transparent 45%);background-attachment:fixed}
 [data-theme="dusk"] body{background-image:radial-gradient(circle at 15% 10%,rgba(232,155,95,.08),transparent 40%),radial-gradient(circle at 85% 80%,rgba(180,100,60,.05),transparent 45%);background-attachment:fixed}
 ::selection{background:var(--accent);color:var(--bg)}
@@ -127,7 +121,8 @@ nav{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
 .post-card:hover .post-cover{filter:saturate(1) brightness(.88)}
 .post-cover::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--surface),transparent 65%);z-index:1}
 .post-body{padding:1.2rem 1.3rem 1.4rem;flex:1;display:flex;flex-direction:column;position:relative;z-index:2}
-.post-tag{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:.6rem;font-weight:600}
+.post-tag{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:.6rem;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.post-readtime{font-size:.66rem;letter-spacing:.5px;text-transform:none;color:var(--text-faint);font-weight:400}
 .post-title{font-family:var(--font-serif);font-size:1.2rem;font-weight:400;line-height:1.35;margin-bottom:.7rem;color:var(--text);transition:color .3s}
 .post-card:hover .post-title{color:var(--accent-soft)}
 .post-excerpt{font-size:.9rem;color:var(--text-dim);line-height:1.65;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -207,7 +202,7 @@ nav{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
 .action-btn.liked{color:var(--like);border-color:var(--like);background:rgba(224,82,106,.08)}
 .action-btn.danger:hover{color:var(--danger);border-color:var(--danger);background:rgba(194,91,91,.08)}
 .reader-content{font-family:var(--font-serif);font-size:1.05rem;line-height:1.85;color:var(--text);white-space:pre-wrap;word-wrap:break-word}
-[data-theme="dark"] .reader-content, [data-theme="night"] .reader-content{color:#d8d5ce}
+[data-theme="dark"] .reader-content,[data-theme="night"] .reader-content{color:#d8d5ce}
 [data-theme="dusk"] .reader-content{color:#f0d9c8}
 
 .comments-section{margin-top:2.2rem;padding-top:1.8rem;border-top:1px solid var(--border)}
@@ -281,7 +276,6 @@ footer .logo-text{font-size:1rem;margin-bottom:.5rem}
 <div class="cursor-ring" id="cursorRing"></div>
 <div class="scroll-progress" id="scrollProgress"></div>
 
-<!-- Selector de Acceso (solo se abre al pulsar "Acceder") -->
 <div class="overlay" id="authChoiceOverlay" onclick="if(event.target===this)closeAuthChoice()">
   <div class="modal auth-choice-modal">
     <button class="modal-close" aria-label="Cerrar ventana" onclick="closeAuthChoice()">✕</button>
@@ -302,7 +296,6 @@ footer .logo-text{font-size:1rem;margin-bottom:.5rem}
   </div>
 </div>
 
-<!-- Formulario de Login -->
 <div class="overlay" id="roleOverlay" onclick="if(event.target===this)closeRoleModal()">
   <div class="modal role-modal">
     <button class="modal-close" aria-label="Cerrar acceso" onclick="closeRoleModal()">✕</button>
@@ -394,7 +387,6 @@ footer .logo-text{font-size:1rem;margin-bottom:.5rem}
 </footer>
 </div>
 
-<!-- Lector de Eco -->
 <div class="overlay" id="readerOverlay" onclick="if(event.target===this)closeReader()">
   <div class="modal">
     <button class="modal-close" aria-label="Cerrar lectura" onclick="closeReader()">✕</button>
@@ -407,6 +399,8 @@ footer .logo-text{font-size:1rem;margin-bottom:.5rem}
         <span id="readerAuthor"></span>
         <span>·</span>
         <span id="readerDate"></span>
+        <span>·</span>
+        <span id="readerReadTime"></span>
       </div>
       <div class="reader-stats" id="readerStats"></div>
       <div class="reader-actions" id="readerActions"></div>
@@ -424,7 +418,6 @@ footer .logo-text{font-size:1rem;margin-bottom:.5rem}
   </div>
 </div>
 
-<!-- Compositor / Editor -->
 <div class="overlay" id="composerOverlay" onclick="if(event.target===this)closeComposer()">
   <div class="modal">
     <button class="modal-close" aria-label="Cerrar editor" onclick="closeComposer()">✕</button>
@@ -452,7 +445,6 @@ footer .logo-text{font-size:1rem;margin-bottom:.5rem}
   </div>
 </div>
 
-<!-- Modal de Confirmación -->
 <div class="overlay" id="confirmOverlay" onclick="if(event.target===this)closeConfirm()">
   <div class="modal confirm-box">
     <h3 id="confirmTitle">¿Confirmar acción?</h3>
@@ -596,9 +588,12 @@ async function adminAction(action, payload) {
   return data;
 }
 
-/* ============================================
-   CURSOR Y PROGRESO DE LECTURA (Solo puntero fino)
-   ============================================ */
+function estimateReadingTime(text) {
+  const words = (text || '').trim().split(/\s+/).filter(Boolean).length;
+  const mins = Math.max(1, Math.round(words / 200));
+  return `${mins} min lectura`;
+}
+
 const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const cursorDot = document.getElementById('cursorDot');
 const cursorRing = document.getElementById('cursorRing');
@@ -631,9 +626,6 @@ window.addEventListener('scroll', () => {
   if (sp) sp.style.width = pct + '%';
 });
 
-/* ============================================
-   TEMA Y PARTÍCULAS
-   ============================================ */
 function initTheme() {
   const manual = localStorage.getItem('ecos_theme_manual');
   const saved = localStorage.getItem('ecos_theme');
@@ -675,9 +667,6 @@ function createParticlesIn(containerId, count) {
   }
 }
 
-/* ============================================
-   AUTENTICACIÓN Y ROLES
-   ============================================ */
 const ICON_SHIELD = `<svg viewBox="0 0 24 24"><path d="M12 2.5 4 6v6.5c0 5 3.5 9.2 8 9.8 4.5-.6 8-4.8 8-9.8V6l-8-3.5z"/><circle cx="12" cy="11.5" r="1.6"/><path d="M12 13.1V16"/></svg>`;
 const ICON_FEATHER = `<svg viewBox="0 0 24 24"><path d="M20.5 3.5c-7 .5-11.5 4.5-13 11l-2 5"/><path d="M20.5 3.5c-.5 7-4.5 11.5-11 13"/><path d="M5 20.5 3.5 22"/></svg>`;
 const EYE_SVG = `<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>`;
@@ -691,12 +680,8 @@ function togglePasswordVisibility(inputId, btn) {
   btn.innerHTML = isPassword ? EYE_OFF_SVG : EYE_SVG;
 }
 
-function openAuthChoice() {
-  document.getElementById('authChoiceOverlay').classList.add('show');
-}
-function closeAuthChoice() {
-  document.getElementById('authChoiceOverlay').classList.remove('show');
-}
+function openAuthChoice() { document.getElementById('authChoiceOverlay').classList.add('show'); }
+function closeAuthChoice() { document.getElementById('authChoiceOverlay').classList.remove('show'); }
 
 function openRoleModal(mode) {
   closeAuthChoice();
@@ -767,10 +752,7 @@ async function submitRole() {
       });
       const data = await response.json();
       if (data.valid) {
-        localStorage.setItem('ecos_admin_session', JSON.stringify({
-          token: data.token,
-          expira: data.expira
-        }));
+        localStorage.setItem('ecos_admin_session', JSON.stringify({ token: data.token, expira: data.expira }));
         currentUser = { email: 'admin@local', id: 'admin' };
         currentProfile = { display_name: 'Administrador', role: 'admin' };
         currentRole = 'admin';
@@ -781,9 +763,7 @@ async function submitRole() {
         if (dbIsEmpty) await seedDatabaseIfEmpty();
       } else {
         if (err) err.textContent = data.error || 'Contraseña incorrecta';
-        if (data.intentosRestantes !== undefined && err) {
-          err.textContent += ` · Intentos: ${data.intentosRestantes}`;
-        }
+        if (data.intentosRestantes !== undefined && err) err.textContent += ` · Intentos: ${data.intentosRestantes}`;
       }
     } catch (e) {
       if (err) err.textContent = 'Error de conexión';
@@ -794,30 +774,21 @@ async function submitRole() {
   }
 
   if (roleModalMode === 'writer') {
-    if (!supabaseClient) {
-      if (err) err.textContent = 'Error: Supabase no configurado.';
-      return;
-    }
+    if (!supabaseClient) { if (err) err.textContent = 'Error: Supabase no configurado.'; return; }
     const email = document.getElementById('writerEmail').value.trim();
     const pass = document.getElementById('writerPass').value;
     if (!email || !email.includes('@')) { if (err) err.textContent = 'Correo no válido'; return; }
     if (!pass || pass.length < 6) { if (err) err.textContent = 'Mínimo 6 caracteres'; return; }
 
     if (btn) { btn.disabled = true; btn.textContent = 'Procesando...'; }
-
     const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
 
     if (error) {
       const { error: signUpError } = await supabaseClient.auth.signUp({
-        email,
-        password: pass,
-        options: { data: { display_name: email.split('@')[0] } }
+        email, password: pass, options: { data: { display_name: email.split('@')[0] } }
       });
       if (btn) { btn.disabled = false; btn.textContent = 'Entrar'; }
-      if (signUpError) {
-        if (err) err.textContent = signUpError.message;
-        return;
-      }
+      if (signUpError) { if (err) err.textContent = signUpError.message; return; }
       if (err) err.textContent = '✓ Cuenta creada. Revisa tu correo para confirmar.';
       return;
     }
@@ -853,13 +824,8 @@ function confirmLogout() {
 async function doLogout() {
   closeConfirm();
   localStorage.removeItem('ecos_admin_session');
-  if (supabaseClient) {
-    try { await supabaseClient.auth.signOut(); } catch (e) {}
-  }
-  currentUser = null;
-  currentProfile = null;
-  currentRole = 'visitor';
-  currentWriter = null;
+  if (supabaseClient) { try { await supabaseClient.auth.signOut(); } catch (e) {} }
+  currentUser = null; currentProfile = null; currentRole = 'visitor'; currentWriter = null;
   await onAuthStateUpdated();
   showToast('Sesión cerrada');
 }
@@ -868,16 +834,9 @@ function updateRoleBadge() {
   const badge = document.getElementById('roleBadge');
   if (!badge) return;
   badge.className = 'role-badge';
-  if (currentRole === 'admin') {
-    badge.textContent = '👑 Administrador';
-    badge.classList.add('admin');
-  } else if (currentRole === 'writer') {
-    badge.textContent = '✍️ ' + (currentWriter || 'Escritor');
-    badge.classList.add('writer');
-  } else {
-    badge.textContent = '👁 Visitante';
-    badge.classList.add('visitor');
-  }
+  if (currentRole === 'admin') { badge.textContent = '👑 Administrador'; badge.classList.add('admin'); }
+  else if (currentRole === 'writer') { badge.textContent = '✍️ ' + (currentWriter || 'Escritor'); badge.classList.add('writer'); }
+  else { badge.textContent = '👁 Visitante'; badge.classList.add('visitor'); }
 }
 
 function updatePermissions() {
@@ -897,9 +856,7 @@ function canEdit(post) {
   return false;
 }
 
-function canPublish() {
-  return (currentRole === 'admin' || currentRole === 'writer') && !!currentUser;
-}
+function canPublish() { return (currentRole === 'admin' || currentRole === 'writer') && !!currentUser; }
 
 function canDeleteComment(comment, post) {
   if (!currentUser || !comment) return false;
@@ -911,29 +868,15 @@ function canDeleteComment(comment, post) {
   return false;
 }
 
-/* ============================================
-   CARGA Y SINCRONIZACIÓN CON SUPABASE
-   ============================================ */
 async function seedDatabaseIfEmpty() {
   if (currentRole !== 'admin' || !dbIsEmpty) return;
   try {
     showToast('Migrando ecos fundacionales a la base de datos…');
     for (const p of SEED_POSTS.slice().reverse()) {
-      await adminAction('upsert_post', {
-        id: p.id,
-        author_name: p.author,
-        tag: p.tag,
-        title: p.title,
-        content: p.content,
-        cover: p.cover
-      });
+      await adminAction('upsert_post', { id: p.id, author_name: p.author, tag: p.tag, title: p.title, content: p.content, cover: p.cover });
     }
     for (const text of SEED_AFORISMOS) {
-      await adminAction('create_aforismo', {
-        text,
-        source_post_id: null,
-        source_title: 'Aforismos fundacionales'
-      });
+      await adminAction('create_aforismo', { text, source_post_id: null, source_title: 'Aforismos fundacionales' });
     }
     dbIsEmpty = false;
     await loadAllData();
@@ -947,16 +890,8 @@ async function loadAllData() {
   const visitorId = getVisitorId();
   if (!supabaseClient) {
     posts = JSON.parse(JSON.stringify(SEED_POSTS));
-    aforismos = SEED_AFORISMOS.map((text, i) => ({
-      id: 'af-' + i,
-      text,
-      sourcePostId: null,
-      sourceTitle: 'Aforismos fundacionales',
-      date: '2025-10-01'
-    }));
-    renderPosts();
-    renderAforismos();
-    return;
+    aforismos = SEED_AFORISMOS.map((text, i) => ({ id: 'af-' + i, text, sourcePostId: null, sourceTitle: 'Aforismos fundacionales', date: '2025-10-01' }));
+    renderPosts(); renderAforismos(); return;
   }
 
   try {
@@ -972,13 +907,7 @@ async function loadAllData() {
       const commentsByPost = {};
       (commentsRes.data || []).forEach(c => {
         if (!commentsByPost[c.post_id]) commentsByPost[c.post_id] = [];
-        commentsByPost[c.post_id].push({
-          id: c.id,
-          author_id: c.author_id,
-          author: c.author_name,
-          text: c.content,
-          date: (c.created_at || '').slice(0, 10)
-        });
+        commentsByPost[c.post_id].push({ id: c.id, author_id: c.author_id, author: c.author_name, text: c.content, date: (c.created_at || '').slice(0, 10) });
       });
 
       const likesCountByPost = {};
@@ -989,18 +918,9 @@ async function loadAllData() {
       });
 
       posts = postsRes.data.map(p => ({
-        id: p.id,
-        author_id: p.author_id,
-        author: p.author_name,
-        tag: p.tag,
-        title: p.title,
-        content: p.content,
-        cover: p.cover,
-        date: (p.created_at || '').slice(0, 10),
-        views: p.views || 0,
-        likes: likesCountByPost[p.id] || 0,
-        likedByMe: myLikesSet.has(p.id),
-        comments: commentsByPost[p.id] || []
+        id: p.id, author_id: p.author_id, author: p.author_name, tag: p.tag, title: p.title, content: p.content, cover: p.cover,
+        date: (p.created_at || '').slice(0, 10), views: p.views || 0, likes: likesCountByPost[p.id] || 0,
+        likedByMe: myLikesSet.has(p.id), comments: commentsByPost[p.id] || []
       }));
     } else {
       dbIsEmpty = true;
@@ -1008,21 +928,9 @@ async function loadAllData() {
     }
 
     if (!aforismosRes.error && aforismosRes.data && aforismosRes.data.length > 0) {
-      aforismos = aforismosRes.data.map(a => ({
-        id: a.id,
-        text: a.text,
-        sourcePostId: a.source_post_id,
-        sourceTitle: a.source_title || 'Ecos del Interior',
-        date: (a.created_at || '').slice(0, 10)
-      }));
+      aforismos = aforismosRes.data.map(a => ({ id: a.id, text: a.text, sourcePostId: a.source_post_id, sourceTitle: a.source_title || 'Ecos del Interior', date: (a.created_at || '').slice(0, 10) }));
     } else {
-      aforismos = SEED_AFORISMOS.map((text, i) => ({
-        id: 'af-' + i,
-        text,
-        sourcePostId: null,
-        sourceTitle: 'Aforismos fundacionales',
-        date: '2025-10-01'
-      }));
+      aforismos = SEED_AFORISMOS.map((text, i) => ({ id: 'af-' + i, text, sourcePostId: null, sourceTitle: 'Aforismos fundacionales', date: '2025-10-01' }));
     }
   } catch (e) {
     console.warn('Error cargando Supabase, usando respaldo local:', e);
@@ -1033,9 +941,6 @@ async function loadAllData() {
   renderAforismos();
 }
 
-/* ============================================
-   AFORISMOS
-   ============================================ */
 function renderAforismos() {
   const list = document.getElementById('aforismosList');
   const count = document.getElementById('aforismosCount');
@@ -1046,24 +951,16 @@ function renderAforismos() {
     return;
   }
   list.innerHTML = '';
-  const recent = aforismos.slice().reverse();
-  recent.forEach((af, i) => {
+  aforismos.slice().reverse().forEach((af, i) => {
     const div = document.createElement('div');
     div.className = 'aforismo-item';
     const isNew = i === 0 && af.isNew;
     div.innerHTML = `
       <div class="aforismo-text">${escapeHtml(af.text)}</div>
-      <div class="aforismo-source">
-        <span class="dot"></span>
-        <span>${escapeHtml(af.sourceTitle || 'Ecos del Interior')}</span>
-        ${isNew ? '<span class="aforismo-new">Nuevo</span>' : ''}
-      </div>`;
-
+      <div class="aforismo-source"><span class="dot"></span><span>${escapeHtml(af.sourceTitle || 'Ecos del Interior')}</span>${isNew ? '<span class="aforismo-new">Nuevo</span>' : ''}</div>`;
     if (currentRole === 'admin' && !String(af.id).startsWith('af-')) {
       const del = document.createElement('button');
-      del.textContent = '✕';
-      del.title = 'Eliminar aforismo';
-      del.ariaLabel = 'Eliminar aforismo';
+      del.textContent = '✕'; del.title = 'Eliminar aforismo'; del.ariaLabel = 'Eliminar aforismo';
       del.style.cssText = 'position:absolute;top:8px;right:0;background:transparent;border:none;color:var(--text-faint);cursor:pointer;font-size:.82rem;padding:2px 6px';
       del.onclick = e => { e.stopPropagation(); confirmDeleteAforismo(af.id); };
       div.appendChild(del);
@@ -1083,9 +980,7 @@ function confirmDeleteAforismo(id) {
       aforismos = aforismos.filter(a => a.id !== id);
       renderAforismos();
       showToast('Aforismo eliminado');
-    } catch (e) {
-      showToast('Error: ' + e.message);
-    }
+    } catch (e) { showToast('Error: ' + e.message); }
   };
   document.getElementById('confirmOverlay').classList.add('show');
 }
@@ -1093,24 +988,18 @@ function confirmDeleteAforismo(id) {
 async function generarAforismo(post) {
   try {
     const response = await fetch('/api/generar-aforismo', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ titulo: post.title, contenido: post.content })
     });
     if (!response.ok) throw new Error('Backend error');
     const data = await response.json();
     return data.aforismo || generarAforismoLocal(post);
-  } catch (e) {
-    return generarAforismoLocal(post);
-  }
+  } catch (e) { return generarAforismoLocal(post); }
 }
 
 function generarAforismoLocal(post) {
   const sentences = post.content.split(/[.!?\n]+/).map(s => s.trim()).filter(s => s.length >= 40 && s.length <= 150);
-  if (sentences.length > 0) {
-    const pick = sentences[0];
-    return pick.charAt(0).toUpperCase() + pick.slice(1) + '.';
-  }
+  if (sentences.length > 0) return sentences[0].charAt(0).toUpperCase() + sentences[0].slice(1) + '.';
   return post.title + '.';
 }
 
@@ -1120,45 +1009,27 @@ async function addAforismoForPost(post) {
   placeholder.className = 'aforismo-generating';
   placeholder.innerHTML = `<div class="spinner"></div><span>Generando aforismo con IA…</span>`;
   if (list) list.insertBefore(placeholder, list.firstChild);
-
   const text = await generarAforismo(post);
   placeholder.remove();
-
   try {
     if (currentRole === 'admin') {
-      await adminAction('create_aforismo', {
-        text,
-        source_post_id: post.id,
-        source_title: post.title
-      });
+      await adminAction('create_aforismo', { text, source_post_id: post.id, source_title: post.title });
     } else if (supabaseClient && currentUser) {
-      await supabaseClient.from('aforismos').insert({
-        text,
-        source_post_id: post.id,
-        source_title: post.title
-      });
+      await supabaseClient.from('aforismos').insert({ text, source_post_id: post.id, source_title: post.title });
     }
     await loadAllData();
     if (aforismos.length > 0) aforismos[aforismos.length - 1].isNew = true;
     renderAforismos();
     showToast('✦ Nuevo aforismo generado');
-  } catch (e) {
-    console.warn('No se pudo guardar aforismo:', e);
-  }
+  } catch (e) { console.warn('No se pudo guardar aforismo:', e); }
 }
 
-/* ============================================
-   RENDERIZADO UNIFICADO DE ECOS (Filtros + Búsqueda + Orden)
-   ============================================ */
 let revealObserver = null;
 function initRevealObserver() {
   if (revealObserver) revealObserver.disconnect();
   revealObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('revealed');
-        revealObserver.unobserve(entry.target);
-      }
+      if (entry.isIntersecting) { entry.target.classList.add('revealed'); revealObserver.unobserve(entry.target); }
     });
   }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
 }
@@ -1169,9 +1040,7 @@ function attachTilt(card) {
     const rect = card.getBoundingClientRect();
     const x = e.clientX - rect.left, y = e.clientY - rect.top;
     const cx = rect.width / 2, cy = rect.height / 2;
-    const rotateX = ((y - cy) / cy) * -5;
-    const rotateY = ((x - cx) / cx) * 5;
-    card.style.transform = `translateY(-6px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+    card.style.transform = `translateY(-6px) rotateX(${((y - cy) / cy) * -5}deg) rotateY(${((x - cx) / cx) * 5}deg) scale(1.02)`;
   });
   card.addEventListener('mouseleave', () => { card.style.transform = ''; });
 }
@@ -1187,15 +1056,10 @@ function getFilteredAndSortedPosts() {
       (p.tag || '').toLowerCase().includes(q)
     );
   }
-  if (currentSort === 'antiguos') {
-    list.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-  } else if (currentSort === 'leidos') {
-    list.sort((a, b) => (b.views || 0) - (a.views || 0));
-  } else if (currentSort === 'gustados') {
-    list.sort((a, b) => (b.likes || 0) - (a.likes || 0));
-  } else if (currentSort === 'comentados') {
-    list.sort((a, b) => ((b.comments ? b.comments.length : 0) - (a.comments ? a.comments.length : 0)));
-  }
+  if (currentSort === 'antiguos') list.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  else if (currentSort === 'leidos') list.sort((a, b) => (b.views || 0) - (a.views || 0));
+  else if (currentSort === 'gustados') list.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+  else if (currentSort === 'comentados') list.sort((a, b) => ((b.comments ? b.comments.length : 0) - (a.comments ? a.comments.length : 0)));
   return list;
 }
 
@@ -1216,9 +1080,7 @@ function renderPosts() {
     card.setAttribute('tabindex', '0');
     card.style.transitionDelay = (i * 0.025) + 's';
     card.onclick = () => openReader(post.id);
-    card.onkeydown = e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openReader(post.id); }
-    };
+    card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openReader(post.id); } };
     const initial = (post.author || 'A')[0].toUpperCase();
     const isMine = canEdit(post);
     const safeCover = encodeURI(post.cover || COVERS[0]).replace(/'/g, '%27');
@@ -1226,7 +1088,7 @@ function renderPosts() {
       ${isMine ? '<div class="author-badge">Tu eco</div>' : ''}
       <div class="post-cover" style="background-image:url('${safeCover}')"></div>
       <div class="post-body">
-        <div class="post-tag">${escapeHtml(post.tag)}</div>
+        <div class="post-tag"><span>${escapeHtml(post.tag)}</span><span class="post-readtime">⏱ ${estimateReadingTime(post.content)}</span></div>
         <h2 class="post-title">${escapeHtml(post.title)}</h2>
         <p class="post-excerpt">${escapeHtml(post.content)}</p>
         <div class="post-meta">
@@ -1245,9 +1107,6 @@ function renderPosts() {
   emitEvent('ecos:posts-rendered', filtered);
 }
 
-/* ============================================
-   LECTOR, LIKES Y COMENTARIOS
-   ============================================ */
 async function openReader(id) {
   const post = posts.find(p => p.id === id);
   if (!post) return;
@@ -1261,9 +1120,7 @@ async function openReader(id) {
       vistos.push(id);
       if (vistos.length > 500) vistos = vistos.slice(-500);
       localStorage.setItem('ecos_vistos', JSON.stringify(vistos));
-      if (supabaseClient && !dbIsEmpty) {
-        supabaseClient.rpc('increment_post_views', { p_post_id: id }).then(() => {});
-      }
+      if (supabaseClient && !dbIsEmpty) supabaseClient.rpc('increment_post_views', { p_post_id: id }).then(() => {});
     }
   } catch (e) {}
 
@@ -1273,12 +1130,12 @@ async function openReader(id) {
   document.getElementById('readerTitle').textContent = post.title;
   document.getElementById('readerAuthor').textContent = post.author;
   document.getElementById('readerDate').textContent = formatLongDate(post.date);
+  const rtEl = document.getElementById('readerReadTime');
+  if (rtEl) rtEl.textContent = '⏱ ' + estimateReadingTime(post.content);
   document.getElementById('readerAvatar').textContent = (post.author || 'A')[0].toUpperCase();
   document.getElementById('readerContent').textContent = post.content;
 
-  if (currentWriter && !document.getElementById('commentName').value) {
-    document.getElementById('commentName').value = currentWriter;
-  }
+  if (currentWriter && !document.getElementById('commentName').value) document.getElementById('commentName').value = currentWriter;
 
   updateReaderStats(post);
   renderReaderActions(post);
@@ -1304,9 +1161,7 @@ function renderReaderActions(post) {
       <span class="heart-icon">${post.likedByMe ? '❤' : '♡'}</span> ${post.likedByMe ? 'Te gusta' : 'Me gusta'}
     </button>
     <button class="action-btn" onclick="sharePost('${post.id}')">🔗 Compartir enlace</button>
-    ${editable ? `
-      <button class="action-btn" onclick="openEdit('${post.id}')">✎ Editar</button>
-      <button class="action-btn danger" onclick="confirmDelete('${post.id}')">🗑 Eliminar</button>` : ''}`;
+    ${editable ? `<button class="action-btn" onclick="openEdit('${post.id}')">✎ Editar</button><button class="action-btn danger" onclick="confirmDelete('${post.id}')">🗑 Eliminar</button>` : ''}`;
   emitEvent('ecos:reader-actions-rendered', post);
 }
 
@@ -1315,20 +1170,15 @@ function sharePost(id) {
   if (!post) return;
   const shareUrl = `${window.location.origin}${window.location.pathname}#${encodeURIComponent(id)}`;
   const text = `"${post.title}" — Ecos del Interior\n${shareUrl}`;
-  if (navigator.share) {
-    navigator.share({ title: post.title, text: `"${post.title}" — Ecos del Interior`, url: shareUrl }).catch(() => {});
-  } else {
-    navigator.clipboard.writeText(text).then(() => showToast('Enlace copiado al portapapeles ✓'));
-  }
+  if (navigator.share) navigator.share({ title: post.title, text: `"${post.title}" — Ecos del Interior`, url: shareUrl }).catch(() => {});
+  else navigator.clipboard.writeText(text).then(() => showToast('Enlace copiado al portapapeles ✓'));
 }
 
 function closeReader() {
   document.getElementById('readerOverlay').classList.remove('show');
   document.body.style.overflow = '';
   currentPostId = null;
-  if (window.location.hash) {
-    history.replaceState(null, '', window.location.pathname + window.location.search);
-  }
+  if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search);
   emitEvent('ecos:reader-closed');
 }
 
@@ -1336,7 +1186,6 @@ async function toggleLike() {
   if (!currentPostId) return;
   const post = posts.find(p => p.id === currentPostId);
   if (!post) return;
-
   const wasLiked = post.likedByMe;
   post.likedByMe = !wasLiked;
   post.likes = wasLiked ? Math.max(0, (post.likes || 0) - 1) : (post.likes || 0) + 1;
@@ -1347,14 +1196,9 @@ async function toggleLike() {
   if (supabaseClient && !dbIsEmpty) {
     const visitorId = getVisitorId();
     try {
-      if (post.likedByMe) {
-        await supabaseClient.from('post_likes').insert({ post_id: post.id, visitor_id: visitorId });
-      } else {
-        await supabaseClient.from('post_likes').delete().eq('post_id', post.id).eq('visitor_id', visitorId);
-      }
-    } catch (e) {
-      console.warn('Error sincronizando like:', e);
-    }
+      if (post.likedByMe) await supabaseClient.from('post_likes').insert({ post_id: post.id, visitor_id: visitorId });
+      else await supabaseClient.from('post_likes').delete().eq('post_id', post.id).eq('visitor_id', visitorId);
+    } catch (e) { console.warn('Error sincronizando like:', e); }
   }
 }
 
@@ -1393,42 +1237,25 @@ async function addComment() {
   const name = nameInput.value.trim() || currentWriter || 'Anónimo';
   const text = textInput.value.trim();
   if (!text) { showToast('Escribe algo antes de publicar.'); return; }
-
   const post = posts.find(p => p.id === currentPostId);
   if (!post) return;
 
   if (btn) { btn.disabled = true; btn.textContent = 'Publicando…'; }
   try {
     if (supabaseClient && !dbIsEmpty) {
-      const { data, error } = await supabaseClient
-        .from('comments')
-        .insert({
-          post_id: post.id,
-          author_id: (currentRole === 'writer' && currentUser) ? currentUser.id : null,
-          visitor_id: getVisitorId(),
-          author_name: name,
-          content: text
-        })
-        .select()
-        .single();
+      const { data, error } = await supabaseClient.from('comments').insert({
+        post_id: post.id,
+        author_id: (currentRole === 'writer' && currentUser) ? currentUser.id : null,
+        visitor_id: getVisitorId(),
+        author_name: name,
+        content: text
+      }).select().single();
       if (error) throw error;
       if (!post.comments) post.comments = [];
-      post.comments.push({
-        id: data.id,
-        author_id: data.author_id,
-        author: data.author_name,
-        text: data.content,
-        date: (data.created_at || '').slice(0, 10)
-      });
+      post.comments.push({ id: data.id, author_id: data.author_id, author: data.author_name, text: data.content, date: (data.created_at || '').slice(0, 10) });
     } else {
       if (!post.comments) post.comments = [];
-      post.comments.push({
-        id: 'c-' + Date.now(),
-        author_id: currentUser?.id || null,
-        author: name,
-        text,
-        date: new Date().toISOString().slice(0, 10)
-      });
+      post.comments.push({ id: 'c-' + Date.now(), author_id: currentUser?.id || null, author: name, text, date: new Date().toISOString().slice(0, 10) });
     }
     textInput.value = '';
     renderComments(post);
@@ -1436,11 +1263,8 @@ async function addComment() {
     renderPosts();
     showToast('Comentario publicado ✓');
     if (window.ecosFeatures?.registrarActividad) window.ecosFeatures.registrarActividad('comentario');
-  } catch (e) {
-    showToast('Error al comentar: ' + (e.message || 'Intenta de nuevo'));
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = 'Publicar comentario'; }
-  }
+  } catch (e) { showToast('Error al comentar: ' + (e.message || 'Intenta de nuevo')); }
+  finally { if (btn) { btn.disabled = false; btn.textContent = 'Publicar comentario'; } }
 }
 
 async function deleteComment(commentId) {
@@ -1448,16 +1272,11 @@ async function deleteComment(commentId) {
   const post = posts.find(p => p.id === currentPostId);
   if (!post || !post.comments) return;
   const comment = post.comments.find(c => String(c.id) === String(commentId));
-  if (!canDeleteComment(comment, post)) {
-    showToast('No tienes permiso para eliminar este comentario.');
-    return;
-  }
-
+  if (!canDeleteComment(comment, post)) { showToast('No tienes permiso para eliminar este comentario.'); return; }
   try {
     if (supabaseClient && !dbIsEmpty) {
-      if (currentRole === 'admin') {
-        await adminAction('delete_comment', { id: commentId });
-      } else {
+      if (currentRole === 'admin') await adminAction('delete_comment', { id: commentId });
+      else {
         const { error } = await supabaseClient.from('comments').delete().eq('id', commentId);
         if (error) throw error;
       }
@@ -1467,14 +1286,9 @@ async function deleteComment(commentId) {
     updateReaderStats(post);
     renderPosts();
     showToast('Comentario eliminado');
-  } catch (e) {
-    showToast('Error al eliminar comentario');
-  }
+  } catch (e) { showToast('Error al eliminar comentario'); }
 }
 
-/* ============================================
-   COMPOSITOR Y EDICIÓN DE ECOS
-   ============================================ */
 function openComposer() {
   if (!canPublish()) { showToast('Accede como escritor para publicar.'); return; }
   editingPostId = null;
@@ -1539,7 +1353,6 @@ async function publishPost() {
   const tag = document.getElementById('newTag').value;
   const content = document.getElementById('newContent').value.trim();
   const btn = document.getElementById('publishBtn');
-
   if (!title || !content) { showToast('El título y el texto son obligatorios.'); return; }
   if (btn) { btn.disabled = true; btn.textContent = 'Guardando…'; }
 
@@ -1547,24 +1360,11 @@ async function publishPost() {
     if (editingPostId) {
       const post = posts.find(p => p.id === editingPostId);
       if (!post || !canEdit(post)) throw new Error('Sin permisos');
-
-      if (currentRole === 'admin') {
-        await adminAction('upsert_post', {
-          id: editingPostId,
-          author_name: author,
-          tag,
-          title,
-          content,
-          cover: selectedCover
-        });
-      } else if (supabaseClient) {
-        const { error } = await supabaseClient
-          .from('posts')
-          .update({ author_name: author, tag, title, content, cover: selectedCover, updated_at: new Date().toISOString() })
-          .eq('id', editingPostId);
+      if (currentRole === 'admin') await adminAction('upsert_post', { id: editingPostId, author_name: author, tag, title, content, cover: selectedCover });
+      else if (supabaseClient) {
+        const { error } = await supabaseClient.from('posts').update({ author_name: author, tag, title, content, cover: selectedCover, updated_at: new Date().toISOString() }).eq('id', editingPostId);
         if (error) throw error;
       }
-
       await loadAllData();
       showToast('Eco actualizado ✓');
       closeComposer();
@@ -1573,25 +1373,9 @@ async function publishPost() {
     }
 
     const newId = 'post-' + Date.now();
-    if (currentRole === 'admin') {
-      await adminAction('upsert_post', {
-        id: newId,
-        author_name: author,
-        tag,
-        title,
-        content,
-        cover: selectedCover
-      });
-    } else if (supabaseClient && currentUser) {
-      const { error } = await supabaseClient.from('posts').insert({
-        id: newId,
-        author_id: currentUser.id,
-        author_name: author,
-        tag,
-        title,
-        content,
-        cover: selectedCover
-      });
+    if (currentRole === 'admin') await adminAction('upsert_post', { id: newId, author_name: author, tag, title, content, cover: selectedCover });
+    else if (supabaseClient && currentUser) {
+      const { error } = await supabaseClient.from('posts').insert({ id: newId, author_id: currentUser.id, author_name: author, tag, title, content, cover: selectedCover });
       if (error) throw error;
     }
 
@@ -1602,11 +1386,8 @@ async function publishPost() {
     const createdPost = posts.find(p => p.id === newId) || { id: newId, title, content };
     await addAforismoForPost(createdPost);
     if (currentView === 'map') buildMap();
-  } catch (e) {
-    showToast('Error al publicar: ' + (e.message || 'Intenta de nuevo'));
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = editingPostId ? 'Guardar cambios' : 'Publicar'; }
-  }
+  } catch (e) { showToast('Error al publicar: ' + (e.message || 'Intenta de nuevo')); }
+  finally { if (btn) { btn.disabled = false; btn.textContent = editingPostId ? 'Guardar cambios' : 'Publicar'; } }
 }
 
 let postToDelete = null;
@@ -1626,9 +1407,8 @@ async function doDelete() {
   const targetId = postToDelete;
   closeConfirm();
   try {
-    if (currentRole === 'admin') {
-      await adminAction('delete_post', { id: targetId });
-    } else if (supabaseClient) {
+    if (currentRole === 'admin') await adminAction('delete_post', { id: targetId });
+    else if (supabaseClient) {
       const { error } = await supabaseClient.from('posts').delete().eq('id', targetId);
       if (error) throw error;
     }
@@ -1636,9 +1416,7 @@ async function doDelete() {
     await loadAllData();
     showToast('Eco eliminado');
     if (currentView === 'map') buildMap();
-  } catch (e) {
-    showToast('Error al eliminar: ' + e.message);
-  }
+  } catch (e) { showToast('Error al eliminar: ' + e.message); }
 }
 
 function closeConfirm() {
@@ -1646,14 +1424,9 @@ function closeConfirm() {
   postToDelete = null;
 }
 
-/* ============================================
-   FILTROS Y MAPA MENTAL
-   ============================================ */
 function setFilter(filter) {
   currentFilter = filter;
-  document.querySelectorAll('.chip').forEach(el => {
-    el.classList.toggle('active', el.dataset.filter === filter);
-  });
+  document.querySelectorAll('.chip').forEach(el => el.classList.toggle('active', el.dataset.filter === filter));
   renderPosts();
 }
 
@@ -1664,17 +1437,13 @@ function setView(view) {
   document.getElementById('filtersBar').style.display = view === 'posts' ? 'flex' : 'none';
   document.getElementById('postsGrid').style.display = view === 'posts' ? 'grid' : 'none';
   document.getElementById('mindmapContainer').style.display = view === 'map' ? 'block' : 'none';
-
   const searchBar = document.getElementById('searchBarExt');
   if (searchBar) searchBar.style.display = view === 'posts' ? 'flex' : 'none';
 
   if (view === 'map') {
     if (window.ecosFeatures?.registrarActividad) window.ecosFeatures.registrarActividad('mapa');
     setTimeout(() => { resizeCanvas(); buildMap(); }, 50);
-  } else if (mapAnimId) {
-    cancelAnimationFrame(mapAnimId);
-    mapAnimId = null;
-  }
+  } else if (mapAnimId) { cancelAnimationFrame(mapAnimId); mapAnimId = null; }
 }
 
 function setMapTool(tool, btn) {
@@ -1711,13 +1480,7 @@ let mapCamera = { x: 0, y: 0, zoom: 1 };
 let mapDragging = false, mapLastMouse = { x: 0, y: 0 };
 let mapHoveredNode = null, mapClickedNode = null;
 let mapWidth = 1200, mapHeight = 600;
-const CATEGORY_COLORS = {
-  'filosofía': '#e0b84a',
-  'psique': '#c98bb8',
-  'existencia': '#7ac9a9',
-  'voluntad': '#c98b6b',
-  'conciencia': '#8bb8c9'
-};
+const CATEGORY_COLORS = { 'filosofía': '#e0b84a', 'psique': '#c98bb8', 'existencia': '#7ac9a9', 'voluntad': '#c98b6b', 'conciencia': '#8bb8c9' };
 
 function resizeCanvas() {
   if (!mapCanvas || !mapCtx) return;
@@ -1733,8 +1496,7 @@ function resizeCanvas() {
 function buildMap() {
   if (currentView !== 'map' || !mapCanvas) return;
   resizeCanvas();
-  mapNodes = [];
-  mapEdges = [];
+  mapNodes = []; mapEdges = [];
   const centerNode = { id: 'center', label: 'Ecos del Interior', type: 'center', x: mapWidth / 2, y: mapHeight / 2, vx: 0, vy: 0, r: 44 };
   mapNodes.push(centerNode);
   const categories = ['filosofía', 'psique', 'existencia', 'voluntad', 'conciencia'];
@@ -1743,8 +1505,7 @@ function buildMap() {
     const angle = (i / categories.length) * Math.PI * 2 - Math.PI / 2;
     const radius = Math.min(mapWidth, mapHeight) * 0.28;
     const node = { id: 'cat-' + cat, label: cat, type: 'category', cat, x: centerNode.x + Math.cos(angle) * radius, y: centerNode.y + Math.sin(angle) * radius, vx: 0, vy: 0, r: 30 };
-    mapNodes.push(node);
-    catMap[cat] = node;
+    mapNodes.push(node); catMap[cat] = node;
     mapEdges.push({ source: centerNode, target: node, kind: 'cat' });
   });
 
@@ -1755,8 +1516,7 @@ function buildMap() {
     const angle = Math.random() * Math.PI * 2;
     const dist = 130 + Math.random() * 90;
     const node = { id: 'post-' + p.id, label: p.title, shortLabel: p.title.split(':')[0], type: 'post', postId: p.id, cat: p.tag, x: cat.x + Math.cos(angle) * dist, y: cat.y + Math.sin(angle) * dist, vx: 0, vy: 0, r: 16 };
-    mapNodes.push(node);
-    postNodes[p.id] = node;
+    mapNodes.push(node); postNodes[p.id] = node;
     mapEdges.push({ source: cat, target: node, kind: 'post' });
   });
 
@@ -1765,8 +1525,7 @@ function buildMap() {
   postsFiltered.forEach(p => {
     const text = (p.title + ' ' + p.content).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     Object.keys(CONCEPTS).forEach(concept => {
-      const matched = CONCEPTS[concept].some(kw => text.includes(kw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')));
-      if (matched) conceptMatches[concept].push(p.id);
+      if (CONCEPTS[concept].some(kw => text.includes(kw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')))) conceptMatches[concept].push(p.id);
     });
   });
 
@@ -1777,8 +1536,7 @@ function buildMap() {
     const angle = Math.random() * Math.PI * 2;
     const dist = Math.min(mapWidth, mapHeight) * 0.42;
     const node = { id: 'concept-' + concept, label: concept, type: 'concept', x: centerNode.x + Math.cos(angle) * dist, y: centerNode.y + Math.sin(angle) * dist, vx: 0, vy: 0, r: 20 };
-    mapNodes.push(node);
-    conceptNodes[concept] = node;
+    mapNodes.push(node); conceptNodes[concept] = node;
     ids.forEach(pid => { if (postNodes[pid]) mapEdges.push({ source: postNodes[pid], target: node, kind: 'concept' }); });
   });
 
@@ -1804,20 +1562,16 @@ function simulateMapStep() {
       if (d2 < 1) d2 = 1;
       const d = Math.sqrt(d2);
       const f = repulsion / d2;
-      const fx = (dx / d) * f, fy = (dy / d) * f;
-      a.fx -= fx; a.fy -= fy; b.fx += fx; b.fy += fy;
+      a.fx -= (dx / d) * f; a.fy -= (dy / d) * f; b.fx += (dx / d) * f; b.fy += (dy / d) * f;
     }
   }
   mapEdges.forEach(e => {
     const a = e.source, b = e.target;
     const dx = b.x - a.x, dy = b.y - a.y;
     const d = Math.sqrt(dx * dx + dy * dy) || 1;
-    let desired = 150;
-    if (e.kind === 'cat') desired = 170;
-    if (e.kind === 'concept') desired = 180;
+    let desired = e.kind === 'cat' ? 170 : e.kind === 'concept' ? 180 : 150;
     const force = (d - desired) * springK;
-    const fx = (dx / d) * force, fy = (dy / d) * force;
-    a.fx += fx; a.fy += fy; b.fx -= fx; b.fy -= fy;
+    a.fx += (dx / d) * force; a.fy += (dy / d) * force; b.fx -= (dx / d) * force; b.fy -= (dy / d) * force;
   });
   mapNodes.forEach(n => {
     if (n.type === 'center') return;
@@ -1860,13 +1614,8 @@ function drawMap() {
     if (e.kind === 'cat') { alpha = .35; width = 1.5; }
     if (e.kind === 'concept') { alpha = .15; stroke = isDark ? 'rgba(169,122,201,.5)' : 'rgba(150,100,180,.5)'; }
     if (isHl) { alpha = .9; width = 2.5; }
-    mapCtx.beginPath();
-    mapCtx.strokeStyle = stroke;
-    mapCtx.globalAlpha = alpha;
-    mapCtx.lineWidth = width;
-    mapCtx.moveTo(a.x, a.y);
-    mapCtx.lineTo(b.x, b.y);
-    mapCtx.stroke();
+    mapCtx.beginPath(); mapCtx.strokeStyle = stroke; mapCtx.globalAlpha = alpha; mapCtx.lineWidth = width;
+    mapCtx.moveTo(a.x, a.y); mapCtx.lineTo(b.x, b.y); mapCtx.stroke();
   });
 
   mapCtx.globalAlpha = 1;
@@ -1878,24 +1627,15 @@ function drawMap() {
     else if (n.type === 'post') { fill = isDark ? '#7a9ec9' : '#4a7ab0'; stroke = 'rgba(122,158,201,.7)'; textColor = isDark ? '#e8e6e1' : '#1a1815'; }
     else { fill = isDark ? '#a97ac9' : '#8555a8'; stroke = 'rgba(169,122,201,.7)'; textColor = isDark ? '#e8e6e1' : '#1a1815'; }
 
-    mapCtx.beginPath();
-    mapCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-    mapCtx.fillStyle = fill;
-    mapCtx.globalAlpha = isHovered ? 1 : 0.92;
-    mapCtx.fill();
-    mapCtx.globalAlpha = 1;
-    mapCtx.lineWidth = isHovered ? 2.5 : 1.5;
-    mapCtx.strokeStyle = stroke;
-    mapCtx.stroke();
+    mapCtx.beginPath(); mapCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+    mapCtx.fillStyle = fill; mapCtx.globalAlpha = isHovered ? 1 : 0.92; mapCtx.fill();
+    mapCtx.globalAlpha = 1; mapCtx.lineWidth = isHovered ? 2.5 : 1.5; mapCtx.strokeStyle = stroke; mapCtx.stroke();
 
     const fs = n.type === 'center' ? 15 : n.type === 'category' ? 12 : n.type === 'concept' ? 11 : 10;
     mapCtx.font = `${n.type === 'center' ? 'bold ' : ''}${fs}px sans-serif`;
-    mapCtx.textAlign = 'center';
-    mapCtx.textBaseline = 'middle';
-    if (n.type === 'center' || n.type === 'category') {
-      mapCtx.fillStyle = textColor;
-      mapCtx.fillText(n.label, n.x, n.y);
-    } else {
+    mapCtx.textAlign = 'center'; mapCtx.textBaseline = 'middle';
+    if (n.type === 'center' || n.type === 'category') { mapCtx.fillStyle = textColor; mapCtx.fillText(n.label, n.x, n.y); }
+    else {
       mapCtx.fillStyle = isDark ? '#e8e6e1' : '#1a1815';
       mapCtx.globalAlpha = isHovered ? 1 : 0.75;
       const lbl = n.type === 'post' ? (n.shortLabel || n.label).slice(0, 26) : n.label;
@@ -1906,44 +1646,28 @@ function drawMap() {
   mapCtx.restore();
 }
 
-function getMapMouse(e) {
-  const rect = mapCanvas.getBoundingClientRect();
-  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-}
-
+function getMapMouse(e) { const rect = mapCanvas.getBoundingClientRect(); return { x: e.clientX - rect.left, y: e.clientY - rect.top }; }
 function hitTestNode(sx, sy) {
   const wx = (sx - mapWidth / 2 - mapCamera.x) / mapCamera.zoom + mapWidth / 2;
   const wy = (sy - mapHeight / 2 - mapCamera.y) / mapCamera.zoom + mapHeight / 2;
   for (let i = mapNodes.length - 1; i >= 0; i--) {
     const n = mapNodes[i];
     const dx = wx - n.x, dy = wy - n.y;
-    const hitRadius = n.r + 8;
-    if (dx * dx + dy * dy <= hitRadius * hitRadius) return n;
+    if (dx * dx + dy * dy <= (n.r + 8) * (n.r + 8)) return n;
   }
   return null;
 }
-
-function resetMapView() {
-  mapCamera = { x: 0, y: 0, zoom: 1 };
-  buildMap();
-  showToast('Vista recentrada');
-}
+function resetMapView() { mapCamera = { x: 0, y: 0, zoom: 1 }; buildMap(); showToast('Vista recentrada'); }
 
 if (mapCanvas) {
   mapCanvas.addEventListener('mousedown', e => {
     const { x, y } = getMapMouse(e);
     const hit = hitTestNode(x, y);
-    if (hit) mapClickedNode = hit;
-    else { mapDragging = true; mapLastMouse = { x: e.clientX, y: e.clientY }; }
+    if (hit) mapClickedNode = hit; else { mapDragging = true; mapLastMouse = { x: e.clientX, y: e.clientY }; }
   });
   mapCanvas.addEventListener('mousemove', e => {
     const { x, y } = getMapMouse(e);
-    if (mapDragging) {
-      mapCamera.x += e.clientX - mapLastMouse.x;
-      mapCamera.y += e.clientY - mapLastMouse.y;
-      mapLastMouse = { x: e.clientX, y: e.clientY };
-      return;
-    }
+    if (mapDragging) { mapCamera.x += e.clientX - mapLastMouse.x; mapCamera.y += e.clientY - mapLastMouse.y; mapLastMouse = { x: e.clientX, y: e.clientY }; return; }
     mapHoveredNode = hitTestNode(x, y);
     mapCanvas.style.cursor = mapHoveredNode ? 'pointer' : 'grab';
   });
@@ -1951,43 +1675,29 @@ if (mapCanvas) {
     const { x, y } = getMapMouse(e);
     const hit = hitTestNode(x, y);
     if (hit && mapClickedNode === hit && hit.type === 'post' && hit.postId) openReader(hit.postId);
-    mapClickedNode = null;
-    mapDragging = false;
+    mapClickedNode = null; mapDragging = false;
   });
   mapCanvas.addEventListener('mouseleave', () => { mapDragging = false; mapClickedNode = null; });
-  mapCanvas.addEventListener('wheel', e => {
-    e.preventDefault();
-    mapCamera.zoom = Math.max(0.35, Math.min(2.5, mapCamera.zoom * (e.deltaY < 0 ? 1.12 : 0.9)));
-  }, { passive: false });
+  mapCanvas.addEventListener('wheel', e => { e.preventDefault(); mapCamera.zoom = Math.max(0.35, Math.min(2.5, mapCamera.zoom * (e.deltaY < 0 ? 1.12 : 0.9))); }, { passive: false });
 
   let touchState = { isPanning: false, isPinching: false, lastX: 0, lastY: 0, startDist: 0, startZoom: 1, tapStartTime: 0, tapStartX: 0, tapStartY: 0, moved: false };
   mapCanvas.addEventListener('touchstart', e => {
     e.preventDefault();
-    if (e.touches.length === 1) {
-      const t = e.touches[0];
-      touchState = { ...touchState, isPanning: true, isPinching: false, lastX: t.clientX, lastY: t.clientY, tapStartTime: Date.now(), tapStartX: t.clientX, tapStartY: t.clientY, moved: false };
-    } else if (e.touches.length === 2) {
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      touchState.isPanning = false;
-      touchState.isPinching = true;
-      touchState.startDist = Math.sqrt(dx * dx + dy * dy);
-      touchState.startZoom = mapCamera.zoom;
+    if (e.touches.length === 1) { const t = e.touches[0]; touchState = { ...touchState, isPanning: true, isPinching: false, lastX: t.clientX, lastY: t.clientY, tapStartTime: Date.now(), tapStartX: t.clientX, tapStartY: t.clientY, moved: false }; }
+    else if (e.touches.length === 2) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX, dy = e.touches[0].clientY - e.touches[1].clientY;
+      touchState.isPanning = false; touchState.isPinching = true; touchState.startDist = Math.sqrt(dx * dx + dy * dy); touchState.startZoom = mapCamera.zoom;
     }
   }, { passive: false });
   mapCanvas.addEventListener('touchmove', e => {
     e.preventDefault();
     if (touchState.isPanning && e.touches.length === 1) {
-      const t = e.touches[0];
-      const dx = t.clientX - touchState.lastX, dy = t.clientY - touchState.lastY;
+      const t = e.touches[0], dx = t.clientX - touchState.lastX, dy = t.clientY - touchState.lastY;
       if (Math.abs(dx) > 2 || Math.abs(dy) > 2) touchState.moved = true;
-      mapCamera.x += dx; mapCamera.y += dy;
-      touchState.lastX = t.clientX; touchState.lastY = t.clientY;
+      mapCamera.x += dx; mapCamera.y += dy; touchState.lastX = t.clientX; touchState.lastY = t.clientY;
     } else if (touchState.isPinching && e.touches.length === 2) {
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      mapCamera.zoom = Math.max(0.35, Math.min(2.5, touchState.startZoom * (dist / touchState.startDist)));
+      const dx = e.touches[0].clientX - e.touches[1].clientX, dy = e.touches[0].clientY - e.touches[1].clientY;
+      mapCamera.zoom = Math.max(0.35, Math.min(2.5, touchState.startZoom * (Math.sqrt(dx * dx + dy * dy) / touchState.startDist)));
     }
   }, { passive: false });
   mapCanvas.addEventListener('touchend', e => {
@@ -2002,21 +1712,16 @@ if (mapCanvas) {
   }, { passive: false });
 }
 
-/* ============================================
-   UTILIDADES Y SESIÓN INICIAL
-   ============================================ */
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 }
-
 function formatDate(iso) {
   if (!iso) return '';
   const d = new Date(iso + 'T00:00:00');
   const m = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
   return `${d.getDate()} ${m[d.getMonth()]}`;
 }
-
 function formatLongDate(iso) {
   if (!iso) return '';
   const d = new Date(iso + 'T00:00:00');
@@ -2028,8 +1733,7 @@ let toastTimer;
 function showToast(msg) {
   const t = document.getElementById('toast');
   if (!t) return;
-  t.textContent = msg;
-  t.classList.add('show');
+  t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
 }
@@ -2045,7 +1749,6 @@ async function checkSession() {
     return;
   }
   localStorage.removeItem('ecos_admin_session');
-
   if (!supabaseClient) return;
   try {
     const { data: { session } } = await supabaseClient.auth.getSession();
@@ -2057,24 +1760,13 @@ async function checkSession() {
       currentWriter = profile?.display_name || session.user.email?.split('@')[0] || 'Escritor';
       await onAuthStateUpdated();
     }
-  } catch (e) {
-    console.warn('checkSession error:', e);
-  }
+  } catch (e) { console.warn('checkSession error:', e); }
 }
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    closeReader();
-    closeComposer();
-    closeConfirm();
-    closeRoleModal();
-    closeAuthChoice();
-  }
+  if (e.key === 'Escape') { closeReader(); closeComposer(); closeConfirm(); closeRoleModal(); closeAuthChoice(); }
 });
-
-window.addEventListener('resize', () => {
-  if (currentView === 'map') resizeCanvas();
-});
+window.addEventListener('resize', () => { if (currentView === 'map') resizeCanvas(); });
 
 (async function bootstrap() {
   initTheme();
@@ -2082,14 +1774,10 @@ window.addEventListener('resize', () => {
   createParticlesIn('heroParticles', 22);
   await loadAllData();
   await checkSession();
-  if (currentRole === 'admin' && dbIsEmpty) {
-    await seedDatabaseIfEmpty();
-  }
+  if (currentRole === 'admin' && dbIsEmpty) await seedDatabaseIfEmpty();
   if (window.location.hash && window.location.hash.length > 1) {
     const targetId = decodeURIComponent(window.location.hash.slice(1));
-    if (posts.some(p => p.id === targetId)) {
-      openReader(targetId);
-    }
+    if (posts.some(p => p.id === targetId)) openReader(targetId);
   }
 })();
 </script>
