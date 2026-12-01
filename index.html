@@ -208,6 +208,7 @@ nav{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
 .confirm-box .actions{display:flex;gap:.6rem;justify-content:center}
 
 footer{border-top:1px solid var(--border);padding:2.5rem 1.5rem;text-align:center;color:var(--text-faint);font-size:.82rem;margin-top:3rem}
+#mindmapCanvas{touch-action:none;user-select:none;cursor:grab}
 @media (max-width:720px){
   .posts-grid{grid-template-columns:1fr}
   .reader-body,.composer-body{padding:1.4rem}
@@ -308,7 +309,7 @@ footer{border-top:1px solid var(--border);padding:2.5rem 1.5rem;text-align:cente
     <section class="mindmap-container" id="mindmapContainer" style="display:none">
       <div style="text-align:center;margin-bottom:1.5rem">
         <h2 style="font-family:var(--font-serif);font-size:clamp(1.6rem,4vw,2.2rem);font-weight:400;margin-bottom:.5rem">Mapa <em style="color:var(--accent);font-style:italic">Mental</em> de los Ecos</h2>
-        <p style="color:var(--text-dim);font-size:.95rem;font-family:var(--font-serif);max-width:640px;margin:0 auto">Cada nodo es un eco. Las líneas son los hilos invisibles que unen las ideas.</p>
+        <p style="color:var(--text-dim);font-size:.95rem;font-family:var(--font-serif);max-width:640px;margin:0 auto">Cada nodo es un eco. Las líneas son los hilos invisibles que unen las ideas. Haz clic en un nodo azul para abrir su lectura.</p>
       </div>
       <div style="display:flex;justify-content:center;gap:1.5rem;margin:1.2rem 0;flex-wrap:wrap;font-size:.82rem;color:var(--text-faint)">
         <span><b style="color:var(--accent)" id="statPosts">0</b> ecos</span>
@@ -323,6 +324,7 @@ footer{border-top:1px solid var(--border);padding:2.5rem 1.5rem;text-align:cente
         <button class="chip" onclick="resetMapView()">↻ Recentrar</button>
       </div>
       <canvas id="mindmapCanvas" style="width:100%;height:600px;display:block;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)"></canvas>
+      <p style="text-align:center;margin-top:.8rem;font-size:.8rem;color:var(--text-faint)">Arrastra para mover · Rueda para acercar · Clic en un eco para leerlo</p>
     </section>
   </div>
   <aside class="aforismos-panel" id="aforismosPanel">
@@ -483,26 +485,13 @@ const SEED_POSTS = [
 ];
 
 const state = {
-  posts: [],
-  aforismos: [],
-  filter: 'todos',
-  search: '',
-  sort: 'recientes',
-  currentPostId: null,
-  selectedCover: COVERS[0],
-  editingPostId: null,
-  view: 'posts',
-  mapTool: 'all',
-  roleModalMode: null,
-  user: null,
-  role: 'visitor',
-  writer: null,
-  dbIsEmpty: false
+  posts: [], aforismos: [], filter: 'todos', search: '', sort: 'recientes',
+  currentPostId: null, selectedCover: COVERS[0], editingPostId: null,
+  view: 'posts', mapTool: 'all', roleModalMode: null,
+  user: null, role: 'visitor', writer: null, dbIsEmpty: false
 };
 
-function emit(name, detail) {
-  window.dispatchEvent(new CustomEvent(name, { detail }));
-}
+function emit(name, detail) { window.dispatchEvent(new CustomEvent(name, { detail })); }
 
 function getVisitorId() {
   let vid = localStorage.getItem('ecos_visitor_id');
@@ -844,7 +833,10 @@ function openReader(id) {
   history.replaceState(null, '', '#' + encodeURIComponent(id));
 
   let vistos = [];
-  try { vistos = JSON.parse(localStorage.getItem('ecos_vistos') || '[]'); } catch (e) {}
+  try {
+    const raw = JSON.parse(localStorage.getItem('ecos_vistos') || '[]');
+    vistos = Array.isArray(raw) ? raw : [];
+  } catch (e) {}
   if (!vistos.includes(id)) {
     post.views = (post.views || 0) + 1;
     vistos.push(id);
@@ -909,8 +901,10 @@ async function toggleLike() {
   renderPosts();
   if (supabaseClient && !state.dbIsEmpty) {
     const vid = getVisitorId();
-    if (post.likedByMe) await supabaseClient.from('post_likes').insert({ post_id: post.id, visitor_id: vid });
-    else await supabaseClient.from('post_likes').delete().eq('post_id', post.id).eq('visitor_id', vid);
+    const res = post.likedByMe
+      ? await supabaseClient.from('post_likes').insert({ post_id: post.id, visitor_id: vid })
+      : await supabaseClient.from('post_likes').delete().eq('post_id', post.id).eq('visitor_id', vid);
+    if (res && res.error) showToast('Aviso: reacción guardada solo en sesión local');
   }
 }
 
@@ -936,21 +930,28 @@ async function addComment() {
   if (!post) return;
   const author = document.getElementById('commentName').value.trim() || state.writer || 'Anónimo';
   const text = document.getElementById('commentText').value.trim();
+  const btn = document.getElementById('commentSubmitBtn');
   if (!text) { showToast('Escribe un comentario.'); return; }
-  const cObj = { id: 'c-' + Date.now(), author_id: state.user?.id || null, author, text, date: new Date().toISOString().slice(0, 10) };
-  if (supabaseClient && !state.dbIsEmpty) {
-    const { data, error } = await supabaseClient.from('comments').insert({
-      post_id: post.id, author_id: state.role === 'writer' ? state.user.id : null, visitor_id: getVisitorId(), author_name: author, content: text
-    }).select().single();
-    if (!error && data) cObj.id = data.id;
+  btn.disabled = true; btn.textContent = 'Publicando…';
+  try {
+    const cObj = { id: 'c-' + Date.now(), author_id: state.user?.id || null, author, text, date: new Date().toISOString().slice(0, 10) };
+    if (supabaseClient && !state.dbIsEmpty) {
+      const { data, error } = await supabaseClient.from('comments').insert({
+        post_id: post.id, author_id: state.role === 'writer' ? state.user.id : null, visitor_id: getVisitorId(), author_name: author, content: text
+      }).select().single();
+      if (error) showToast('Aviso: comentario guardado localmente');
+      else if (data) cObj.id = data.id;
+    }
+    post.comments = [...(post.comments || []), cObj];
+    document.getElementById('commentText').value = '';
+    renderComments(post);
+    updateReaderStats(post);
+    renderPosts();
+    showToast('Comentario publicado ✓');
+    emit('ecos:comment-added', post);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Publicar comentario';
   }
-  post.comments = [...(post.comments || []), cObj];
-  document.getElementById('commentText').value = '';
-  renderComments(post);
-  updateReaderStats(post);
-  renderPosts();
-  showToast('Comentario publicado ✓');
-  emit('ecos:comment-added', post);
 }
 
 async function deleteComment(cid) {
@@ -1005,8 +1006,10 @@ async function publishPost() {
   const title = document.getElementById('newTitle').value.trim();
   const tag = document.getElementById('newTag').value;
   const content = document.getElementById('newContent').value.trim();
+  const btn = document.getElementById('publishBtn');
   if (!title || !content) { showToast('Título y texto son obligatorios'); return; }
   const id = state.editingPostId || ('post-' + Date.now());
+  btn.disabled = true; btn.textContent = 'Guardando…';
   try {
     if (state.role === 'admin') await adminAction('upsert_post', { id, author_name: author, tag, title, content, cover: state.selectedCover });
     else if (supabaseClient && state.user) {
@@ -1019,12 +1022,15 @@ async function publishPost() {
     if (!state.editingPostId) {
       const resp = await fetch('/api/generar-aforismo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ titulo: title, contenido: content }) });
       const data = await resp.json();
-      if (data.aforismo && state.role === 'admin') {
-        await adminAction('create_aforismo', { text: data.aforismo, source_post_id: id, source_title: title });
+      if (data.aforismo) {
+        if (state.role === 'admin') await adminAction('create_aforismo', { text: data.aforismo, source_post_id: id, source_title: title });
+        else if (supabaseClient && state.user) await supabaseClient.from('aforismos').insert({ text: data.aforismo, source_post_id: id, source_title: title });
         await loadAllData();
+        showToast('✦ Aforismo generado por IA');
       }
     }
   } catch (e) { showToast('Error: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Publicar'; }
 }
 
 function confirmDelete(id) {
@@ -1061,14 +1067,14 @@ const CONCEPTS = {
   'Conciencia': ['conciencia','consciente','despertar'],
   'Identidad': ['identidad','autoimagen','creencia']
 };
-let mapNodes = [], mapEdges = [], mapCam = { x: 0, y: 0, zoom: 1 };
+let mapNodes = [], mapEdges = [], mapCam = { x: 0, y: 0, zoom: 1 }, mapDrag = false, mapLast = { x: 0, y: 0 }, mapClickNode = null;
 function setMapTool(t, btn) {
   state.mapTool = t;
   document.querySelectorAll('#mindmapContainer .chip').forEach(c => c.classList.remove('active'));
   if (btn) btn.classList.add('active');
   buildMap();
 }
-function resetMapView() { mapCam = { x: 0, y: 0, zoom: 1 }; drawMap(); }
+function resetMapView() { mapCam = { x: 0, y: 0, zoom: 1 }; drawMap(); showToast('Vista recentrada'); }
 function buildMap() {
   const canvas = document.getElementById('mindmapCanvas');
   if (!canvas) return;
@@ -1095,14 +1101,48 @@ function drawMap() {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = 'rgba(201,162,39,0.3)';
+  ctx.save();
+  ctx.translate(canvas.width / 2 + mapCam.x, canvas.height / 2 + mapCam.y);
+  ctx.scale(mapCam.zoom, mapCam.zoom);
+  ctx.translate(-canvas.width / 2, -canvas.height / 2);
+  ctx.strokeStyle = 'rgba(201,162,39,0.35)';
   mapEdges.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); });
   mapNodes.forEach(n => {
     ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fillStyle = n.color; ctx.fill();
     ctx.fillStyle = '#e8e6e1'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText(n.label, n.x, n.y + n.r + 13);
   });
+  ctx.restore();
 }
+function hitMapNode(sx, sy) {
+  const canvas = document.getElementById('mindmapCanvas');
+  const wx = (sx - canvas.width / 2 - mapCam.x) / mapCam.zoom + canvas.width / 2;
+  const wy = (sy - canvas.height / 2 - mapCam.y) / mapCam.zoom + canvas.height / 2;
+  return mapNodes.find(n => Math.hypot(wx - n.x, wy - n.y) <= n.r + 8) || null;
+}
+(function bindMapEvents() {
+  const c = document.getElementById('mindmapCanvas');
+  if (!c) return;
+  c.addEventListener('mousedown', e => {
+    const r = c.getBoundingClientRect();
+    const hit = hitMapNode(e.clientX - r.left, e.clientY - r.top);
+    if (hit) mapClickNode = hit; else { mapDrag = true; mapLast = { x: e.clientX, y: e.clientY }; }
+  });
+  c.addEventListener('mousemove', e => {
+    if (mapDrag) { mapCam.x += e.clientX - mapLast.x; mapCam.y += e.clientY - mapLast.y; mapLast = { x: e.clientX, y: e.clientY }; drawMap(); }
+  });
+  c.addEventListener('mouseup', e => {
+    const r = c.getBoundingClientRect();
+    const hit = hitMapNode(e.clientX - r.left, e.clientY - r.top);
+    if (hit && mapClickNode === hit && hit.postId) openReader(hit.postId);
+    mapDrag = false; mapClickNode = null;
+  });
+  c.addEventListener('wheel', e => {
+    e.preventDefault();
+    mapCam.zoom = Math.max(0.4, Math.min(2.5, mapCam.zoom * (e.deltaY < 0 ? 1.12 : 0.9)));
+    drawMap();
+  }, { passive: false });
+})();
 
 function escapeHtml(s) {
   return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
@@ -1121,6 +1161,10 @@ function showToast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeReader(); closeComposer(); closeConfirm(); closeRoleModal(); closeAuthChoice(); }
+});
+
 (async function init() {
   initTheme();
   document.getElementById('year').textContent = new Date().getFullYear();
@@ -1128,6 +1172,16 @@ function showToast(msg) {
   if (getAdminToken()) {
     state.user = { id: 'admin' }; state.role = 'admin'; state.writer = 'Administrador';
     refreshAuthUI();
+  } else if (supabaseClient) {
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        state.user = session.user;
+        state.role = 'writer';
+        state.writer = session.user.user_metadata?.display_name || session.user.email?.split('@')[0] || 'Escritor';
+        refreshAuthUI();
+      }
+    } catch (e) {}
   }
   await loadAllData();
   if (state.role === 'admin' && state.dbIsEmpty) await seedDatabaseIfEmpty();
