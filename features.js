@@ -1,5 +1,5 @@
  /* ============================================
-   ECOS DEL INTERIOR — FEATURES UNIFICADAS
+   ECOS DEL INTERIOR — FEATURES BLINDADAS (QA)
    ============================================ */
 (function () {
   'use strict';
@@ -8,8 +8,18 @@
   if (!App) return;
 
   function getLS(key, fallback) {
-    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
-    catch (e) { return fallback; }
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(fallback)) return Array.isArray(parsed) ? parsed : fallback;
+      if (fallback && typeof fallback === 'object') {
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : fallback;
+      }
+      return parsed;
+    } catch (e) {
+      return fallback;
+    }
   }
   function setLS(key, val) {
     try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
@@ -52,7 +62,6 @@
   `;
   document.head.appendChild(style);
 
-  /* 1. CICLOS HORARIOS */
   function aplicarModoPorHora() {
     if (localStorage.getItem('ecos_theme_manual') === 'true') return;
     const h = new Date().getHours();
@@ -62,7 +71,6 @@
     if (tt) tt.textContent = ['day', 'dawn'].includes(tema) ? '☀️' : '🌙';
   }
 
-  /* 2. LOGROS Y RACHA */
   const LOGROS = [
     { id: 'primer_eco', icon: '📖', name: 'Primer Despertar', desc: 'Lee tu primer eco filosófico.' },
     { id: 'cinco_ecos', icon: '🕯️', name: 'Buscador Incansable', desc: 'Lee 5 ecos distintos.' },
@@ -83,12 +91,21 @@
 
   function actualizarRacha() {
     const hoy = new Date().toISOString().slice(0, 10);
-    const r = getLS('ecos_racha', { dias: 1, fecha: hoy });
-    if (r.fecha !== hoy) { r.dias += 1; r.fecha = hoy; setLS('ecos_racha', r); }
+    let r = getLS('ecos_racha', null);
+    if (!r || typeof r !== 'object' || typeof r.dias !== 'number') {
+      const prevNum = Number(localStorage.getItem('ecos_racha'));
+      r = { dias: Number.isFinite(prevNum) && prevNum > 0 ? prevNum : 1, fecha: hoy };
+      setLS('ecos_racha', r);
+      return r.dias;
+    }
+    if (r.fecha !== hoy) {
+      r.dias = (Number(r.dias) || 0) + 1;
+      r.fecha = hoy;
+      setLS('ecos_racha', r);
+    }
     return r.dias;
   }
 
-  /* 3. MODO ZEN, TTS Y TARJETA PNG */
   let zen = false;
   function toggleZen() {
     zen = !zen;
@@ -149,7 +166,6 @@
     App.showToast('🖼 Tarjeta descargada');
   }
 
-  /* 4. REACCIONES, MARCADORES Y MÓDULOS DE IA */
   const REACCIONES = [
     { id: 'profundo', label: '🌌 Profundo' },
     { id: 'resuena', label: '🔔 Resuena' },
@@ -166,12 +182,13 @@
     const top = document.getElementById('readerExtraTop');
     const bottom = document.getElementById('readerExtraBottom');
     if (top) {
-      const myR = getLS('ecos_mis_reacciones', {})[post.id] || [];
+      const allR = getLS('ecos_mis_reacciones', {});
+      const myR = Array.isArray(allR[post.id]) ? allR[post.id] : [];
       top.innerHTML = `<div class="emoji-bar">${REACCIONES.map(r => `<button class="emoji-btn ${myR.includes(r.id) ? 'active' : ''}" data-r="${r.id}">${r.label}</button>`).join('')}</div>`;
       top.querySelectorAll('.emoji-btn').forEach(b => {
         b.onclick = () => {
           const all = getLS('ecos_mis_reacciones', {});
-          const cur = all[post.id] || [];
+          const cur = Array.isArray(all[post.id]) ? all[post.id] : [];
           all[post.id] = cur.includes(b.dataset.r) ? cur.filter(x => x !== b.dataset.r) : [...cur, b.dataset.r];
           setLS('ecos_mis_reacciones', all);
           montarExtrasLector(post);
@@ -196,7 +213,7 @@
         montarExtrasLector(post);
         App.showToast(g.includes(post.id) ? '🔖 Guardado en biblioteca' : 'Quitado de biblioteca');
       }},
-      { id: 'btnFollow', text: seguidos.includes(post.author) ? `✓ Siguiendo` : `+ Seguir a ${post.author}`, fn: () => {
+      { id: 'btnFollow', text: seguidos.includes(post.author) ? '✓ Siguiendo' : `+ Seguir a ${post.author}`, fn: () => {
         let s = getLS('ecos_seguidos', []);
         s = s.includes(post.author) ? s.filter(x => x !== post.author) : [...s, post.author];
         setLS('ecos_seguidos', s);
@@ -219,6 +236,10 @@
         ttsRate = parseFloat(b.dataset.rt);
         tts.querySelectorAll('[data-rt]').forEach(x => x.classList.remove('active'));
         b.classList.add('active');
+        if (window.speechSynthesis && window.speechSynthesis.speaking) {
+          window.speechSynthesis.cancel();
+          toggleTTS();
+        }
       };
     });
     actions.appendChild(tts);
@@ -249,7 +270,6 @@
     } catch (e) { box.querySelector('.ai-box-body').textContent = 'Error de conexión con IA.'; }
   }
 
-  /* 5. MODALES DE NAVEGACIÓN (ORÁCULO, BIBLIOTECA, RANKING, RED, RESUMEN, ANUNCIOS) */
   let extModal = null;
   function abrirModalExt(html) {
     if (!extModal) {
@@ -408,6 +428,7 @@
   window.addEventListener('ecos:comment-added', () => unlock('comentario'));
   window.addEventListener('ecos:map-opened', () => unlock('mapa'));
   window.addEventListener('ecos:role-changed', () => { montarNav(); cargarAnuncios(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarModalExt(); });
 
   aplicarModoPorHora();
   actualizarRacha();
