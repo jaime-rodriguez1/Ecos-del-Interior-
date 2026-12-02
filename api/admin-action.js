@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 import { configurarCORS, verificarTokenAdmin } from './_auth.js';
 
@@ -73,28 +74,39 @@ export default async function handler(request, response) {
           return response.status(400).json({ error: 'Título y mensaje son obligatorios' });
         }
 
+        const uuid = crypto.randomUUID();
         const intentos = [
           { title, content, priority, active: true },
-          { id: 'an-' + Date.now(), title, content, priority, active: true },
+          { id: uuid, title, content, priority, active: true },
           { title, content, active: true },
-          { id: 'an-' + Date.now(), title, content, active: true },
+          { id: uuid, title, content, active: true },
           { title, content },
-          { title, message: content, active: true }
+          { id: uuid, title, content },
+          { title, message: content, active: true },
+          { id: uuid, title, message: content, active: true },
+          { title, message: content },
+          { id: uuid, title, message: content }
         ];
 
-        let ultimoError = null;
+        let primerError = null;
         for (const fila of intentos) {
           const { data, error } = await adminDb.from('announcements').insert(fila).select().maybeSingle();
           if (!error) {
             return response.status(200).json({ ok: true, announcement: data || fila });
           }
-          ultimoError = error;
+          if (!primerError) primerError = error;
           const msg = String(error.message || '').toLowerCase();
-          const esErrorEsquema = msg.includes('column') || msg.includes('null value in column "id"') || msg.includes('check constraint');
-          if (!esErrorEsquema) break;
+          const esErrorEsquema =
+            msg.includes('column') ||
+            msg.includes('schema cache') ||
+            msg.includes('not-null') ||
+            msg.includes('null value') ||
+            msg.includes('check constraint') ||
+            msg.includes('invalid input syntax');
+          if (!esErrorEsquema) throw error;
         }
 
-        throw ultimoError || new Error('No se pudo publicar el anuncio');
+        throw primerError || new Error('No se pudo publicar el anuncio');
       }
 
       case 'delete_announcement': {

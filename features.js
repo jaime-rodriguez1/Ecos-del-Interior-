@@ -42,9 +42,36 @@
     .emoji-btn{background:var(--surface);border:1px solid var(--border);color:var(--text-dim);padding:.35rem .75rem;border-radius:30px;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem}
     .emoji-btn.active{background:var(--accent-glow);border-color:var(--accent);color:var(--accent)}
 
-    .ai-box{margin:1.3rem 0;padding:1.2rem;background:var(--bg-soft);border:1px solid rgba(201,162,39,.4);border-radius:var(--radius-sm);font-size:.94rem;line-height:1.7}
-    .ai-box-header{color:var(--accent);font-size:.8rem;letter-spacing:1px;text-transform:uppercase;font-weight:600;margin-bottom:.6rem}
+    .ai-box{margin:1.3rem 0;padding:1.2rem;background:var(--bg-soft);border:1px solid rgba(201,162,39,.4);border-radius:var(--radius-sm);font-size:.94rem;line-height:1.7;position:relative;overflow:hidden}
+    .ai-box-header{color:var(--accent);font-size:.78rem;letter-spacing:1.2px;text-transform:uppercase;font-weight:600;margin-bottom:.75rem;padding-bottom:.6rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+    .ai-box-status{display:inline-flex;align-items:center;gap:.45rem}
+    .ai-ping-dot{width:7px;height:7px;border-radius:50%;background:var(--accent-soft);position:relative;display:inline-block;flex-shrink:0}
+    .ai-ping-dot::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:1.5px solid var(--accent-soft);animation:aiPing 1.5s cubic-bezier(0,0,.2,1) infinite}
+    .ai-box-brand{font-family:var(--font-serif);font-style:italic;text-transform:none;letter-spacing:0;font-weight:400;font-size:.76rem;color:var(--text-faint)}
     .ai-box-body{white-space:pre-wrap;font-family:var(--font-serif)}
+    .ai-fade-in{animation:aiFadeText .42s ease forwards}
+
+    .ai-loader-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1rem .5rem 1.2rem;white-space:normal}
+    .ai-loader-field{position:relative;width:112px;height:112px;display:flex;align-items:center;justify-content:center;margin-bottom:.65rem}
+    .astrolabe-svg{width:96px;height:96px;overflow:visible;filter:drop-shadow(0 0 12px rgba(201,162,39,.28))}
+    .astrolabe-svg .ring-outer-cw{transform-origin:110px 110px;animation:aiSpinCW 18s linear infinite}
+    .astrolabe-svg .ring-middle-ccw{transform-origin:110px 110px;animation:aiSpinCCW 11s linear infinite}
+    .astrolabe-svg .ring-inner-cw{transform-origin:110px 110px;animation:aiSpinCW 7s linear infinite}
+    .astrolabe-svg .aura-pulse{transform-origin:110px 110px;animation:aiBreatheAura 3.2s ease-in-out infinite}
+    .astrolabe-svg .eye-pupil{transform-origin:110px 110px;animation:aiPupilFocus 4.5s ease-in-out infinite}
+    .astrolabe-svg .radar-wave{transform-origin:110px 110px;animation:aiRadarExpand 3.6s cubic-bezier(.22,1,.36,1) infinite}
+    .astrolabe-svg .radar-wave-delayed{transform-origin:110px 110px;animation:aiRadarExpand 3.6s cubic-bezier(.22,1,.36,1) 1.8s infinite}
+    .ai-micro-particle{position:absolute;border-radius:50%;background:var(--accent-soft);pointer-events:none;animation:aiFloatUp linear infinite}
+    .ai-loader-title{font-family:var(--font-serif);font-size:1rem;font-weight:400;color:var(--accent-soft);margin-bottom:.3rem;line-height:1.4;max-width:440px}
+    .ai-loader-sub{font-family:var(--font-serif);font-style:italic;font-size:.84rem;color:var(--text-dim);line-height:1.5;max-width:420px}
+    @keyframes aiSpinCW{to{transform:rotate(360deg)}}
+    @keyframes aiSpinCCW{to{transform:rotate(-360deg)}}
+    @keyframes aiBreatheAura{0%,100%{transform:scale(.9);opacity:.55}50%{transform:scale(1.12);opacity:.95}}
+    @keyframes aiPupilFocus{0%,100%{transform:scale(1)}35%{transform:scale(1.18) translate(1.5px,-1px)}70%{transform:scale(.92) translate(-1.5px,1px)}}
+    @keyframes aiRadarExpand{0%{transform:scale(.45);opacity:.55}100%{transform:scale(1.22);opacity:0}}
+    @keyframes aiFloatUp{0%{transform:translateY(10px) scale(.6);opacity:0}25%{opacity:.85}75%{opacity:.6}100%{transform:translateY(-36px) scale(1.1);opacity:0}}
+    @keyframes aiPing{0%{transform:scale(.8);opacity:.9}100%{transform:scale(2.2);opacity:0}}
+    @keyframes aiFadeText{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 
     .anuncios-banner{max-width:1500px;margin:0 auto 1.2rem;padding:0 1.5rem}
     .anuncio-card{background:var(--surface);border:1px solid rgba(201,162,39,.45);border-radius:var(--radius-sm);padding:.85rem 1.2rem;margin-bottom:.6rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
@@ -268,6 +295,128 @@
     traduccion: '🌐 Traducción Literaria (EN)'
   };
 
+  const LOADER_MODOS = {
+    influencias: {
+      badge: 'Analizando: Influencias',
+      title: 'Rastreando corrientes, pensadores y ecos en la historia…',
+      sub: 'Buscando los hilos invisibles que conectan esta reflexión con la tradición filosófica.'
+    },
+    socratico: {
+      badge: 'Diálogo: Método Socrático',
+      title: 'Afilando preguntas mayéuticas para examinar tus premisas…',
+      sub: 'Toda certeza aparente esconde una pregunta aún no formulada.'
+    },
+    debates: {
+      badge: 'Dialéctica: Debates Filosóficos',
+      title: 'Analizando los temas en discusión entre todos los ecos…',
+      sub: 'Confrontando tesis, matices y diálogos vivos en toda la obra.'
+    },
+    contradicciones: {
+      badge: 'Fricción: Tensiones y Paradojas',
+      title: 'Sondeando paradojas y puntos de fricción conceptual…',
+      sub: 'Explorando las contradicciones fértiles que habitan en los ecos.'
+    },
+    oraculo: {
+      badge: 'Consulta: Oráculo Filosófico',
+      title: 'Consultando la memoria profunda del santuario…',
+      sub: 'Tejiendo una respuesta serena desde todos los ecos publicados.'
+    },
+    junguiano: {
+      badge: 'Psique: Lectura Junguiana',
+      title: 'Descendiendo hacia los arquetipos y la Sombra…',
+      sub: 'Observando los símbolos inconscientes que laten bajo las palabras.'
+    },
+    traduccion: {
+      badge: 'Traducción Literaria',
+      title: 'Transponiendo el eco a otra lengua sin perder su cadencia…',
+      sub: 'Preservando el pulso filosófico y poético de cada frase.'
+    }
+  };
+
+  let aiLoaderSeq = 0;
+  function construirCargadorIA(modo) {
+    aiLoaderSeq += 1;
+    const uid = aiLoaderSeq;
+    const meta = LOADER_MODOS[modo] || {
+      badge: `Analizando: ${modo}`,
+      title: 'Consultando la mente filosófica…',
+      sub: 'Tejiendo relaciones entre las ideas de Ecos del Interior.'
+    };
+    const particulas = Array.from({ length: 10 }, (_, idx) => {
+      const size = (1.4 + ((idx * 7) % 16) / 10).toFixed(1);
+      const left = 16 + ((idx * 19) % 80);
+      const top = 28 + ((idx * 23) % 62);
+      const dur = (3.1 + ((idx * 13) % 24) / 10).toFixed(2);
+      const delay = (((idx * 11) % 32) / 10).toFixed(2);
+      return `<span class="ai-micro-particle" style="width:${size}px;height:${size}px;left:${left}px;top:${top}px;animation-duration:${dur}s;animation-delay:${delay}s"></span>`;
+    }).join('');
+
+    return `
+      <div class="ai-box-header">
+        <span class="ai-box-status">
+          <span class="ai-ping-dot"></span>
+          <span>✦ ${App.escapeHtml(meta.badge)}</span>
+        </span>
+        <span class="ai-box-brand">Ecos del Interior</span>
+      </div>
+      <div class="ai-box-body">
+        <div class="ai-loader-wrap">
+          <div class="ai-loader-field">
+            ${particulas}
+            <svg class="astrolabe-svg" viewBox="0 0 220 220" aria-hidden="true">
+              <defs>
+                <radialGradient id="coreAuraGrad_${uid}" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#f3cf65" stop-opacity="0.45"/>
+                  <stop offset="45%" stop-color="#c9a227" stop-opacity="0.16"/>
+                  <stop offset="75%" stop-color="#8b6fc0" stop-opacity="0.08"/>
+                  <stop offset="100%" stop-color="#0a0a0c" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="goldStrokeGrad_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f3cf65"/>
+                  <stop offset="50%" stop-color="#c9a227"/>
+                  <stop offset="100%" stop-color="#8b6fc0"/>
+                </linearGradient>
+              </defs>
+              <circle cx="110" cy="110" r="96" fill="url(#coreAuraGrad_${uid})" class="aura-pulse"/>
+              <circle cx="110" cy="110" r="82" fill="none" stroke="#c9a227" stroke-width="1" class="radar-wave"/>
+              <circle cx="110" cy="110" r="82" fill="none" stroke="#8b6fc0" stroke-width="1" class="radar-wave-delayed"/>
+              <g class="ring-outer-cw">
+                <circle cx="110" cy="110" r="92" fill="none" stroke="#c9a227" stroke-width="1.35" stroke-dasharray="7 6" opacity="0.85"/>
+                <circle cx="110" cy="110" r="84" fill="none" stroke="var(--border)" stroke-width="1"/>
+                <polygon points="110,12 114,20 106,20" fill="#e0b84a"/>
+                <polygon points="110,208 114,200 106,200" fill="#e0b84a"/>
+                <polygon points="12,110 20,106 20,114" fill="#e0b84a"/>
+                <polygon points="208,110 200,106 200,114" fill="#e0b84a"/>
+                <circle cx="175" cy="45" r="2.4" fill="#8b6fc0"/>
+                <circle cx="175" cy="175" r="2.4" fill="#8b6fc0"/>
+                <circle cx="45" cy="175" r="2.4" fill="#8b6fc0"/>
+                <circle cx="45" cy="45" r="2.4" fill="#8b6fc0"/>
+              </g>
+              <g class="ring-middle-ccw">
+                <polygon points="110,42 169,144 51,144" fill="none" stroke="#e0b84a" stroke-width="1.2" opacity="0.7"/>
+                <polygon points="110,178 51,76 169,76" fill="none" stroke="#8b6fc0" stroke-width="1.2" opacity="0.78"/>
+                <circle cx="110" cy="110" r="64" fill="none" stroke="url(#goldStrokeGrad_${uid})" stroke-width="1" stroke-dasharray="3 5" opacity="0.65"/>
+              </g>
+              <g class="ring-inner-cw">
+                <circle cx="110" cy="110" r="42" fill="none" stroke="#c9a227" stroke-width="1.1" stroke-dasharray="14 6 2 6" opacity="0.75"/>
+              </g>
+              <g>
+                <path d="M 74 110 Q 110 82 146 110 Q 110 138 74 110 Z" fill="var(--bg-soft, #121216)" stroke="#e0b84a" stroke-width="1.7"/>
+                <circle cx="110" cy="110" r="14" fill="none" stroke="#c9a227" stroke-width="1.5"/>
+                <circle cx="110" cy="110" r="10" fill="rgba(139,111,192,.25)" stroke="#8b6fc0" stroke-width="1"/>
+                <g class="eye-pupil">
+                  <circle cx="110" cy="110" r="5" fill="#f3cf65"/>
+                  <circle cx="112.5" cy="107.5" r="1.6" fill="#ffffff"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+          <div class="ai-loader-title">${App.escapeHtml(meta.title)}</div>
+          <div class="ai-loader-sub">${App.escapeHtml(meta.sub)}</div>
+        </div>
+      </div>`;
+  }
+
   function construirCorpusEcos(lista, incluirComentarios = true, maxTotalChars = 12500) {
     if (!Array.isArray(lista) || lista.length === 0) return '';
     const perEcoMax = Math.max(150, Math.min(340, Math.floor(maxTotalChars / Math.max(1, lista.length)) - 90));
@@ -308,13 +457,27 @@
     return text;
   }
 
+  function renderResultadoIA(box, tituloHtml, texto) {
+    const header = box.querySelector('.ai-box-header');
+    const body = box.querySelector('.ai-box-body');
+    if (header) {
+      header.innerHTML = `<span class="ai-box-status"><span>${tituloHtml}</span></span><span class="ai-box-brand">Ecos del Interior</span>`;
+    }
+    if (body) {
+      body.textContent = texto;
+      body.classList.remove('ai-fade-in');
+      void body.offsetWidth;
+      body.classList.add('ai-fade-in');
+    }
+  }
+
   async function llamarIA(modo, post, targetId = 'aiResultBox', opts = {}) {
     unlock('ia');
     const box = document.getElementById(targetId);
     if (!box) return;
     const tituloModo = TITULOS_IA[modo] || `Análisis filosófico (${modo})`;
     box.style.display = 'block';
-    box.innerHTML = `<div class="ai-box-header">✦ Procesando ${App.escapeHtml(tituloModo)}…</div><div class="ai-box-body">Consultando la mente filosófica…</div>`;
+    box.innerHTML = construirCargadorIA(modo);
     try {
       const todosLosEcos = App.getPosts();
       const ecosPayload = opts.omitirEcosContexto ? [] : todosLosEcos.slice(0, 30).map(p => ({
@@ -336,20 +499,13 @@
         })
       });
       const data = await resp.json().catch(() => ({}));
-      const header = box.querySelector('.ai-box-header');
-      const body = box.querySelector('.ai-box-body');
       if (!resp.ok || data.error) {
-        if (header) header.textContent = `✦ ${tituloModo} · Aviso`;
-        if (body) body.textContent = data.error || 'No se pudo completar el análisis.';
+        renderResultadoIA(box, `✦ ${App.escapeHtml(tituloModo)} · Aviso`, data.error || 'No se pudo completar el análisis.');
         return;
       }
-      if (header) header.textContent = `✦ ${tituloModo}`;
-      if (body) body.textContent = formatearResultadoIA(data.resultado);
+      renderResultadoIA(box, `✦ ${App.escapeHtml(tituloModo)}`, formatearResultadoIA(data.resultado));
     } catch (e) {
-      const header = box.querySelector('.ai-box-header');
-      const body = box.querySelector('.ai-box-body');
-      if (header) header.textContent = `✦ ${tituloModo} · Error`;
-      if (body) body.textContent = 'Error de conexión con IA.';
+      renderResultadoIA(box, `✦ ${App.escapeHtml(tituloModo)} · Error`, 'Error de conexión con IA.');
     }
   }
 
