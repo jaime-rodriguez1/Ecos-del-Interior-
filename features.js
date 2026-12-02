@@ -27,7 +27,7 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    body.modo-zen header,body.modo-zen .hero,body.modo-zen .aforismos-panel,body.modo-zen footer,body.modo-zen .anuncios-banner{display:none!important}
+    body.modo-zen header,body.modo-zen .hero,body.modo-zen .aforismos-panel,body.modo-zen .app-download-section,body.modo-zen footer,body.modo-zen .anuncios-banner{display:none!important}
     body.modo-zen .overlay.show{background:var(--bg);padding:0}
     body.modo-zen .modal{max-width:740px;max-height:100vh;border:none;box-shadow:none;background:transparent}
     body.modo-zen .reader-cover,body.modo-zen .comments-section,body.modo-zen .reader-stats,body.modo-zen .emoji-bar,body.modo-zen .ai-box{display:none!important}
@@ -1026,6 +1026,11 @@
     else iniciarLluvia();
   }
 
+  function irADescargarApp() {
+    const sec = document.getElementById('descargarApp');
+    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
   function montarNav() {
     const nav = document.getElementById('mainNav');
     const themeBtn = document.getElementById('themeToggle');
@@ -1039,7 +1044,8 @@
       { id: 'btnMenciones', text: '🔖 Menciones', fn: abrirMenciones },
       { id: 'btnBiblioteca', text: '📚 Biblioteca', fn: abrirBiblioteca },
       { id: 'btnRanking', text: '🏆 Ranking', fn: abrirRanking },
-      { id: 'btnLluvia', text: '🌧 Lluvia', fn: toggleLluvia }
+      { id: 'btnLluvia', text: '🌧 Lluvia', fn: toggleLluvia },
+      { id: 'btnAppMovil', text: '📱 App', fn: irADescargarApp }
     ].forEach(b => {
       if (!document.getElementById(b.id)) {
         const el = document.createElement('button');

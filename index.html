@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Ecos del Interior — Un santuario digital para el pensamiento profundo, la filosofía, la psique y la exploración de la conciencia.">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ecos Interior">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <title>Ecos del Interior — Una Exploración Filosófica</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -245,6 +253,33 @@ nav{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
 .confirm-box p{color:var(--text-dim);font-size:.88rem;margin-bottom:1.4rem}
 .confirm-box .actions{display:flex;gap:.6rem;justify-content:center}
 
+.app-download-section{max-width:1100px;margin:0 auto 2.5rem;padding:0 1.5rem}
+.app-download-card{background:linear-gradient(145deg,var(--surface),var(--bg-soft));border:1px solid rgba(201,162,39,.35);border-radius:var(--radius);padding:2rem 2.2rem;box-shadow:var(--shadow);display:grid;grid-template-columns:auto 1fr;gap:1.8rem;align-items:center;position:relative;overflow:hidden}
+.app-download-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 12% 20%,var(--accent-glow),transparent 55%);pointer-events:none}
+.app-icon-preview{width:92px;height:92px;border-radius:22px;border:1px solid rgba(201,162,39,.45);box-shadow:0 12px 30px rgba(0,0,0,.45);object-fit:cover;position:relative;z-index:1}
+.app-download-info{position:relative;z-index:1}
+.app-eyebrow{font-size:.72rem;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:.45rem}
+.app-download-info h2{font-family:var(--font-serif);font-size:clamp(1.45rem,3vw,2rem);font-weight:400;line-height:1.2;margin-bottom:.55rem}
+.app-download-info h2 em{color:var(--accent);font-style:italic}
+.app-download-info p{color:var(--text-dim);font-size:.92rem;line-height:1.6;margin-bottom:1.15rem;max-width:650px}
+.app-download-actions{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}
+.app-btn-apk{display:inline-flex;align-items:center;gap:.5rem;text-decoration:none}
+.app-btn-pwa{display:inline-flex;align-items:center;gap:.5rem;background:var(--surface-2);border:1px solid var(--accent);color:var(--accent);padding:.6rem 1.15rem;border-radius:var(--radius-sm);font-weight:600;font-size:.86rem;cursor:pointer;transition:all .25s;font-family:var(--font-sans)}
+.app-btn-pwa:hover{background:var(--accent-glow);transform:translateY(-2px)}
+.app-installed-badge{display:none;align-items:center;gap:.4rem;font-size:.82rem;color:#4caf77;background:rgba(76,175,119,.12);border:1px solid rgba(76,175,119,.35);padding:.45rem .9rem;border-radius:30px}
+.app-download-status{margin-top:.85rem;font-size:.84rem;color:var(--text-dim);line-height:1.55;min-height:1.1em}
+.app-download-status b{color:var(--accent)}
+.app-help{margin-top:.9rem;border-top:1px solid var(--border);padding-top:.75rem;font-size:.82rem;color:var(--text-faint)}
+.app-help summary{cursor:pointer;color:var(--text-dim);user-select:none}
+.app-help summary:hover{color:var(--accent)}
+.app-help ol{margin:.6rem 0 0 1.25rem;line-height:1.7;color:var(--text-dim)}
+@media (max-width:720px){
+  .app-download-card{grid-template-columns:1fr;text-align:center;padding:1.5rem 1.25rem;gap:1.1rem}
+  .app-icon-preview{margin:0 auto;width:78px;height:78px;border-radius:18px}
+  .app-download-actions{justify-content:center}
+  .app-help{text-align:left}
+}
+
 footer{border-top:1px solid var(--border);padding:2.5rem 1.5rem;text-align:center;color:var(--text-faint);font-size:.82rem;margin-top:3rem}
 .footer-quote{max-width:560px;margin:1.4rem auto 1.6rem;padding:0 .5rem}
 .footer-quote blockquote{margin:0}
@@ -405,6 +440,31 @@ footer{border-top:1px solid var(--border);padding:2.5rem 1.5rem;text-align:cente
     <div id="aforismosList"></div>
   </aside>
 </div>
+
+<section class="app-download-section" id="descargarApp" aria-label="Descargar aplicación móvil">
+  <div class="app-download-card">
+    <img class="app-icon-preview" src="/icons/icon-192.png" alt="Ícono de Ecos del Interior" width="92" height="92" loading="lazy">
+    <div class="app-download-info">
+      <div class="app-eyebrow">App Móvil · Android e iOS</div>
+      <h2>Lleva <em>Ecos del Interior</em> en tu celular</h2>
+      <p>Lee los ecos a pantalla completa, activa el ambiente de lluvia, explora el mapa mental y entra con un toque desde la pantalla de inicio de tu teléfono.</p>
+      <div class="app-download-actions">
+        <button type="button" class="btn-primary app-btn-apk" id="btnDownloadApk" onclick="downloadAndroidApk()">🤖 Descargar APK (Android)</button>
+        <button type="button" class="app-btn-pwa" id="btnInstallPwa" onclick="installMobilePwa()">📲 Instalar App ahora</button>
+        <span class="app-installed-badge" id="appInstalledBadge">✓ App instalada en este dispositivo</span>
+      </div>
+      <div class="app-download-status" id="appDownloadStatus"></div>
+      <details class="app-help">
+        <summary>¿Cómo instalar el archivo APK o la app en tu celular?</summary>
+        <ol>
+          <li><b>En Android (APK):</b> pulsa <i>Descargar APK</i>, abre el archivo descargado y permite <i>Instalar apps desconocidas</i> si Android lo solicita.</li>
+          <li><b>En Android sin APK (instalación directa):</b> pulsa <i>Instalar App ahora</i> en Chrome o Edge para agregarla al instante como app nativa.</li>
+          <li><b>En iPhone / iPad (iOS):</b> abre esta página en Safari, toca <i>Compartir</i> y elige <i>Añadir a pantalla de inicio</i>.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+</section>
 
 <footer>
   <div class="logo-text">Ecos <span style="color:var(--accent)">del</span> Interior</div>
@@ -2140,8 +2200,138 @@ window.addEventListener('resize', () => {
   resizeTimer = setTimeout(() => { if (state.view === 'map') buildMap(); }, 200);
 });
 
+/* ============================================
+   APP MÓVIL (PWA + DESCARGA APK ANDROID)
+   ============================================ */
+const APK_LOCAL_PATH = '/descargas/ecos-del-interior.apk';
+const APK_GITHUB_API = 'https://api.github.com/repos/jaime-rodriguez1/Ecos-del-Interior-/releases/latest';
+const APK_GITHUB_DIRECT = 'https://github.com/jaime-rodriguez1/Ecos-del-Interior-/releases/latest/download/ecos-del-interior.apk';
+let deferredPwaPrompt = null;
+let cachedApkUrl = null;
+
+function isRunningStandaloneApp() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function updateAppInstallUI() {
+  const badge = document.getElementById('appInstalledBadge');
+  const pwaBtn = document.getElementById('btnInstallPwa');
+  if (isRunningStandaloneApp()) {
+    if (badge) badge.style.display = 'inline-flex';
+    if (pwaBtn) pwaBtn.style.display = 'none';
+  }
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPwaPrompt = e;
+  const pwaBtn = document.getElementById('btnInstallPwa');
+  if (pwaBtn) pwaBtn.textContent = '📲 Instalar App ahora';
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredPwaPrompt = null;
+  updateAppInstallUI();
+  showToast('✦ Ecos del Interior instalada en tu dispositivo');
+});
+
+async function resolveApkDownloadUrl() {
+  if (cachedApkUrl) return cachedApkUrl;
+  try {
+    const localResp = await fetch(APK_LOCAL_PATH, { method: 'HEAD', cache: 'no-store' });
+    const ct = String(localResp.headers.get('content-type') || '').toLowerCase();
+    if (localResp.ok && !ct.includes('text/html')) {
+      cachedApkUrl = APK_LOCAL_PATH;
+      return cachedApkUrl;
+    }
+  } catch (e) {}
+
+  try {
+    const ghResp = await fetch(APK_GITHUB_API, { headers: { 'Accept': 'application/vnd.github+json' } });
+    if (ghResp.ok) {
+      const release = await ghResp.json();
+      const asset = (release.assets || []).find(a => /\.apk$/i.test(String(a.name || '')));
+      if (asset && asset.browser_download_url) {
+        cachedApkUrl = asset.browser_download_url;
+        return cachedApkUrl;
+      }
+    }
+  } catch (e) {}
+
+  return null;
+}
+
+async function downloadAndroidApk() {
+  const btn = document.getElementById('btnDownloadApk');
+  const statusEl = document.getElementById('appDownloadStatus');
+  if (btn) { btn.disabled = true; btn.textContent = 'Buscando APK…'; }
+  if (statusEl) statusEl.textContent = '';
+
+  try {
+    const apkUrl = await resolveApkDownloadUrl();
+    if (apkUrl) {
+      const link = document.createElement('a');
+      link.href = apkUrl;
+      link.download = 'ecos-del-interior.apk';
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      if (statusEl) statusEl.innerHTML = 'Descarga iniciada. Si no comienza automáticamente, <a href="' + escapeHtml(apkUrl) + '" style="color:var(--accent);text-decoration:underline" download>pulsa aquí</a>.';
+      showToast('🤖 Descargando Ecos del Interior (.apk)…');
+    } else {
+      if (statusEl) {
+        statusEl.innerHTML = 'El instalador <b>.apk</b> aún está en publicación. Mientras tanto, puedes instalar la app directamente desde tu navegador tocando <b>📲 Instalar App ahora</b>.';
+      }
+      showToast('Usa «Instalar App ahora» para instalarla al instante');
+    }
+  } catch (e) {
+    if (statusEl) statusEl.innerHTML = 'Puedes intentar la descarga directa desde <a href="' + escapeHtml(APK_GITHUB_DIRECT) + '" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">GitHub Releases</a> o pulsar <b>📲 Instalar App ahora</b>.';
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🤖 Descargar APK (Android)'; }
+  }
+}
+
+async function installMobilePwa() {
+  const statusEl = document.getElementById('appDownloadStatus');
+  if (isRunningStandaloneApp()) {
+    showToast('La app ya está instalada en este dispositivo ✓');
+    return;
+  }
+  if (deferredPwaPrompt) {
+    try {
+      deferredPwaPrompt.prompt();
+      const choice = await deferredPwaPrompt.userChoice;
+      deferredPwaPrompt = null;
+      if (choice && choice.outcome === 'accepted') {
+        if (statusEl) statusEl.innerHTML = '<b>¡Instalando Ecos del Interior!</b> Pronto aparecerá el ícono en tu pantalla de inicio.';
+      }
+    } catch (e) {}
+    return;
+  }
+
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (statusEl) {
+    statusEl.innerHTML = isIOS
+      ? 'En <b>Safari (iOS)</b>: toca el botón <b>Compartir</b> y luego selecciona <b>«Añadir a pantalla de inicio»</b>.'
+      : 'En <b>Chrome / Edge</b>: abre el menú del navegador (<b>⋮</b>) y toca <b>«Instalar aplicación»</b> o <b>«Añadir a pantalla de inicio»</b>.';
+  }
+  showToast('Sigue las instrucciones mostradas abajo para instalarla');
+}
+
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+  });
+}
+
 (async function init() {
   initTheme();
+  updateAppInstallUI();
+  registerServiceWorker();
   document.getElementById('year').textContent = new Date().getFullYear();
   createParticles();
 
