@@ -1,12 +1,8 @@
-[
-  {
-    "relation": ["delegate_permission/common.handle_all_urls"],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "app.vercel.ecosdelinterior.twa",
-      "sha256_cert_fingerprints": [
-        "REEMPLAZA_CON_TU_HUELLA_SHA256_DE_PWABUILDER"
-      ]
-    }
-  }
-]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.ecosdelinterior.twa",
+        "sha256_cert_fingerprints": ["EF:4B:B8:55:66:AE:66:90:70:5F:D7:89:30:D0:6F:FC:E6:76:BC:6F:E6:15:40:F9:58:90:CC:01:54:0B:9C:95"]
+      }
+    }]
