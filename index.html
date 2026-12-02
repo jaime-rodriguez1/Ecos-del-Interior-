@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1057,7 +1057,7 @@ function confirmDelete(id) {
 function closeConfirm() { document.getElementById('confirmOverlay').classList.remove('show'); }
 
 /* ============================================
-   MAPA MENTAL ANIMADO CON FÍSICA DE FUERZAS
+   MAPA MENTAL ANIMADO (ÓRBITAS + PULSOS + FÍSICA)
    ============================================ */
 function setView(v) {
   state.view = v;
@@ -1069,7 +1069,7 @@ function setView(v) {
   document.getElementById('mindmapContainer').style.display = v === 'map' ? 'block' : 'none';
   if (v === 'map') {
     emit('ecos:map-opened');
-    setTimeout(buildMap, 40);
+    requestAnimationFrame(() => buildMap());
   } else {
     stopMapLoop();
   }
@@ -1085,9 +1085,9 @@ const CONCEPTS = {
   'Identidad': ['identidad','autoimagen','creencia','juicio']
 };
 
-let mapNodes = [], mapEdges = [], mapCam = { x: 0, y: 0, zoom: 1 };
+let mapNodes = [], mapEdges = [], mapPulses = [], mapCam = { x: 0, y: 0, zoom: 1 };
 let mapPanning = false, mapDraggingNode = null, mapDownNode = null, mapLast = { x: 0, y: 0 }, mapHover = null;
-let mapAnimId = null, mapPhase = 0;
+let mapAnimId = null, mapTime = 0;
 
 function setMapTool(t, btn) {
   state.mapTool = t;
@@ -1105,51 +1105,78 @@ function resetMapView() {
 function buildMap() {
   const canvas = document.getElementById('mindmapCanvas');
   if (!canvas) return;
-  const rect = canvas.getBoundingClientRect();
-  canvas.width = Math.max(300, rect.width);
-  canvas.height = Math.max(400, rect.height);
+  const parentW = canvas.parentElement ? canvas.parentElement.clientWidth : 900;
+  canvas.width = Math.max(340, parentW);
+  canvas.height = 600;
   const cx = canvas.width / 2, cy = canvas.height / 2;
 
   mapNodes = [];
   mapEdges = [];
+  mapPulses = [];
 
-  const center = { id: 'center', type: 'center', label: 'Ecos del Interior', x: cx, y: cy, vx: 0, vy: 0, r: 34, color: '#c9a227', pinned: true };
+  const center = {
+    id: 'center', type: 'center', label: 'Ecos del Interior',
+    x: cx, y: cy, baseR: 32, r: 32, color: '#c9a227', pinned: true
+  };
   mapNodes.push(center);
 
   const conceptNames = Object.keys(CONCEPTS);
   const conceptMap = {};
+  const innerOrbit = Math.min(cx, cy) * 0.43;
+
   conceptNames.forEach((name, idx) => {
-    const a = (idx / conceptNames.length) * Math.PI * 2 - Math.PI / 2;
-    const rad = Math.min(cx, cy) * 0.42;
+    const angle = (idx / conceptNames.length) * Math.PI * 2 - Math.PI / 2;
     const node = {
       id: 'concept-' + name, type: 'concept', label: name,
-      x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad,
-      vx: 0, vy: 0, r: 21, color: '#8b6fc0'
+      orbitR: innerOrbit,
+      angle,
+      speed: (idx % 2 === 0 ? 1 : -1) * 0.0022,
+      x: cx + Math.cos(angle) * innerOrbit,
+      y: cy + Math.sin(angle) * innerOrbit,
+      baseR: 20, r: 20, color: '#8b6fc0'
     };
     mapNodes.push(node);
     conceptMap[name] = node;
-    mapEdges.push([center, node, 130]);
+    mapEdges.push([center, node]);
   });
 
   const filtered = state.mapTool === 'all' ? state.posts : state.posts.filter(p => p.tag === state.mapTool);
+  const outerOrbit = Math.min(cx, cy) * 0.80;
+
   filtered.forEach((p, i) => {
-    const a = (i / Math.max(1, filtered.length)) * Math.PI * 2;
-    const rad = Math.min(cx, cy) * 0.78;
+    const angle = (i / Math.max(1, filtered.length)) * Math.PI * 2;
+    const ringOffset = (i % 2 === 0 ? -18 : 18);
     const node = {
-      id: p.id, type: 'post', label: p.title.split(':')[0].slice(0, 22), fullTitle: p.title,
-      postId: p.id, x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad,
-      vx: 0, vy: 0, r: 13, color: '#7a9ec9'
+      id: p.id, type: 'post',
+      label: p.title.split(':')[0].slice(0, 22),
+      fullTitle: p.title,
+      postId: p.id,
+      orbitR: outerOrbit + ringOffset,
+      angle,
+      speed: 0.0014 + (i % 3) * 0.0003,
+      x: cx + Math.cos(angle) * (outerOrbit + ringOffset),
+      y: cy + Math.sin(angle) * (outerOrbit + ringOffset),
+      baseR: 13, r: 13, color: '#7a9ec9'
     };
     mapNodes.push(node);
-    mapEdges.push([center, node, 220]);
+    mapEdges.push([center, node]);
 
     const fullText = ((p.title || '') + ' ' + (p.content || '')).toLowerCase();
     conceptNames.forEach(cName => {
       if (CONCEPTS[cName].some(kw => fullText.includes(kw))) {
-        mapEdges.push([conceptMap[cName], node, 115]);
+        mapEdges.push([conceptMap[cName], node]);
       }
     });
   });
+
+  const pulseCount = Math.min(45, mapEdges.length);
+  for (let i = 0; i < pulseCount; i++) {
+    mapPulses.push({
+      edgeIdx: i % Math.max(1, mapEdges.length),
+      t: Math.random(),
+      speed: 0.004 + Math.random() * 0.006
+    });
+  }
 
   document.getElementById('statPosts').textContent = filtered.length;
   document.getElementById('statConcepts').textContent = conceptNames.length;
@@ -1158,51 +1185,40 @@ function buildMap() {
   startMapLoop();
 }
 
-function stepMapPhysics() {
+function updateMapAnimation() {
   const canvas = document.getElementById('mindmapCanvas');
   if (!canvas) return;
   const cx = canvas.width / 2, cy = canvas.height / 2;
+  mapTime += 0.03;
 
-  for (let i = 0; i < mapNodes.length; i++) {
-    const a = mapNodes[i];
-    if (a.pinned || a === mapDraggingNode) continue;
-
-    // Suave atracción orbital hacia el centro
-    a.vx += (cx - a.x) * 0.0018;
-    a.vy += (cy - a.y) * 0.0018;
-
-    // Repulsión mutua entre nodos
-    for (let j = i + 1; j < mapNodes.length; j++) {
-      const b = mapNodes[j];
-      const dx = a.x - b.x, dy = a.y - b.y;
-      const dist = Math.hypot(dx, dy) || 1;
-      const minDist = a.r + b.r + 58;
-      if (dist < minDist) {
-        const force = ((minDist - dist) / dist) * 0.14;
-        if (!a.pinned && a !== mapDraggingNode) { a.vx += dx * force; a.vy += dy * force; }
-        if (!b.pinned && b !== mapDraggingNode) { b.vx -= dx * force; b.vy -= dy * force; }
-      }
+  mapNodes.forEach((n, idx) => {
+    if (n.pinned) {
+      n.x = cx;
+      n.y = cy;
+      return;
     }
-  }
+    if (n === mapDraggingNode) return;
 
-  // Resortes en conexiones
-  mapEdges.forEach(([a, b, restLen]) => {
-    const dx = b.x - a.x, dy = b.y - a.y;
-    const dist = Math.hypot(dx, dy) || 1;
-    const pull = (dist - restLen) * 0.006;
-    const fx = (dx / dist) * pull, fy = (dy / dist) * pull;
-    if (!a.pinned && a !== mapDraggingNode) { a.vx += fx; a.vy += fy; }
-    if (!b.pinned && b !== mapDraggingNode) { b.vx -= fx; b.vy -= fy; }
+    const isPaused = mapHover && (mapHover === n || (mapHover.type === 'concept' && mapEdges.some(([a, b]) => (a === mapHover && b === n) || (b === mapHover && a === n))));
+    if (!isPaused) {
+      n.angle += n.speed;
+    }
+
+    const wobble = Math.sin(mapTime + idx * 0.7) * 6;
+    const targetX = cx + Math.cos(n.angle) * (n.orbitR + wobble);
+    const targetY = cy + Math.sin(n.angle) * (n.orbitR + wobble);
+
+    n.x += (targetX - n.x) * 0.08;
+    n.y += (targetY - n.y) * 0.08;
   });
 
-  // Integración y flotación orgánica continua
-  mapPhase += 0.025;
-  mapNodes.forEach((n, idx) => {
-    if (n.pinned || n === mapDraggingNode) return;
-    n.vx = (n.vx + Math.cos(mapPhase + idx) * 0.04) * 0.86;
-    n.vy = (n.vy + Math.sin(mapPhase * 0.9 + idx) * 0.04) * 0.86;
-    n.x += n.vx;
-    n.y += n.vy;
+  mapPulses.forEach(p => {
+    if (mapEdges.length === 0) return;
+    p.t += p.speed;
+    if (p.t >= 1) {
+      p.t = 0;
+      p.edgeIdx = Math.floor(Math.random() * mapEdges.length);
+    }
   });
 }
 
@@ -1211,43 +1227,94 @@ function drawMap() {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   const isLight = ['light', 'day', 'dawn'].includes(document.documentElement.getAttribute('data-theme'));
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   ctx.save();
-  ctx.translate(canvas.width / 2 + mapCam.x, canvas.height / 2 + mapCam.y);
+  ctx.translate(cx + mapCam.x, cy + mapCam.y);
   ctx.scale(mapCam.zoom, mapCam.zoom);
-  ctx.translate(-canvas.width / 2, -canvas.height / 2);
+  ctx.translate(-cx, -cy);
 
-  // Líneas de conexión
+  ctx.save();
+  ctx.setLineDash([4, 6]);
+  ctx.strokeStyle = isLight ? 'rgba(163,126,15,0.16)' : 'rgba(201,162,39,0.12)';
+  ctx.lineWidth = 1;
+  [Math.min(cx, cy) * 0.43, Math.min(cx, cy) * 0.80].forEach(rad => {
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+  ctx.restore();
+
+  for (let w = 0; w < 2; w++) {
+    const waveProg = ((mapTime * 0.25) + w * 0.5) % 1;
+    const waveR = 32 + waveProg * 140;
+    ctx.beginPath();
+    ctx.arc(cx, cy, waveR, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(201,162,39,${(1 - waveProg) * 0.25})`;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
   mapEdges.forEach(([a, b]) => {
-    const isHighlighted = mapHover && (mapHover === a || mapHover === b);
+    const active = mapHover && (mapHover === a || mapHover === b);
     ctx.beginPath();
     ctx.moveTo(a.x, a.y);
     ctx.lineTo(b.x, b.y);
-    ctx.strokeStyle = isHighlighted ? 'rgba(201,162,39,0.85)' : (a.type === 'concept' || b.type === 'concept' ? 'rgba(139,111,192,0.34)' : 'rgba(201,162,39,0.22)');
-    ctx.lineWidth = isHighlighted ? 1.8 : 1;
+    if (active) {
+      ctx.strokeStyle = 'rgba(224,184,74,0.9)';
+      ctx.lineWidth = 2;
+    } else if (a.type === 'concept' || b.type === 'concept') {
+      ctx.strokeStyle = isLight ? 'rgba(120,85,185,0.28)' : 'rgba(139,111,192,0.32)';
+      ctx.lineWidth = 1;
+    } else {
+      ctx.strokeStyle = isLight ? 'rgba(163,126,15,0.16)' : 'rgba(201,162,39,0.16)';
+      ctx.lineWidth = 1;
+    }
     ctx.stroke();
   });
 
-  // Nodos con aura pulsante
-  const pulse = (Math.sin(mapPhase * 2) + 1) * 0.5;
-  mapNodes.forEach(n => {
-    const hovered = mapHover === n;
-    const glowR = n.r + (hovered ? 10 : (n.type === 'center' ? 6 + pulse * 5 : 3 + pulse * 2));
+  mapPulses.forEach(p => {
+    const edge = mapEdges[p.edgeIdx];
+    if (!edge) return;
+    const [a, b] = edge;
+    const px = a.x + (b.x - a.x) * p.t;
+    const py = a.y + (b.y - a.y) * p.t;
     ctx.beginPath();
-    ctx.arc(n.x, n.y, glowR, 0, Math.PI * 2);
-    ctx.fillStyle = n.type === 'center' ? 'rgba(201,162,39,0.18)' : n.type === 'concept' ? 'rgba(139,111,192,0.16)' : (hovered ? 'rgba(201,162,39,0.28)' : 'rgba(122,158,201,0.12)');
+    ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = (a.type === 'concept' || b.type === 'concept') ? '#b69cff' : '#f3cf65';
+    ctx.fill();
+  });
+
+  mapNodes.forEach((n, idx) => {
+    const hovered = mapHover === n;
+    const breathe = Math.sin(mapTime * 1.6 + idx) * 2.5;
+    const radius = (hovered ? n.baseR + 4 : n.baseR) + (n.type === 'center' ? breathe * 0.6 : 0);
+
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, radius + (hovered ? 12 : 6 + breathe), 0, Math.PI * 2);
+    ctx.fillStyle = n.type === 'center'
+      ? 'rgba(201,162,39,0.22)'
+      : n.type === 'concept'
+        ? (hovered ? 'rgba(139,111,192,0.35)' : 'rgba(139,111,192,0.16)')
+        : (hovered ? 'rgba(224,184,74,0.35)' : 'rgba(122,158,201,0.14)');
     ctx.fill();
 
     ctx.beginPath();
-    ctx.arc(n.x, n.y, hovered ? n.r + 2 : n.r, 0, Math.PI * 2);
+    ctx.arc(n.x, n.y, radius, 0, Math.PI * 2);
     ctx.fillStyle = hovered && n.type === 'post' ? '#e0b84a' : n.color;
     ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
 
     ctx.fillStyle = isLight ? '#1a1815' : '#e8e6e1';
     ctx.font = n.type === 'center' ? 'bold 12px Georgia, serif' : n.type === 'concept' ? '600 11px sans-serif' : '11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(hovered && n.fullTitle ? n.fullTitle.slice(0, 34) : n.label, n.x, n.y + n.r + 14);
+    const text = hovered && n.fullTitle ? n.fullTitle.slice(0, 36) : n.label;
+    ctx.fillText(text, n.x, n.y + radius + 15);
   });
 
   ctx.restore();
@@ -1257,7 +1324,7 @@ function startMapLoop() {
   stopMapLoop();
   function tick() {
     if (state.view !== 'map') return;
-    stepMapPhysics();
+    updateMapAnimation();
     drawMap();
     mapAnimId = requestAnimationFrame(tick);
   }
@@ -1280,7 +1347,7 @@ function hitMapNode(sx, sy) {
   const w = screenToMapWorld(sx, sy);
   for (let i = mapNodes.length - 1; i >= 0; i--) {
     const n = mapNodes[i];
-    if (Math.hypot(w.x - n.x, w.y - n.y) <= n.r + 8) return n;
+    if (Math.hypot(w.x - n.x, w.y - n.y) <= n.baseR + 10) return n;
   }
   return null;
 }
@@ -1306,10 +1373,13 @@ function hitMapNode(sx, sy) {
     const sx = e.clientX - r.left, sy = e.clientY - r.top;
     if (mapDraggingNode) {
       const w = screenToMapWorld(sx, sy);
+      const cx = c.width / 2, cy = c.height / 2;
       mapDraggingNode.x = w.x;
       mapDraggingNode.y = w.y;
-      mapDraggingNode.vx = 0;
-      mapDraggingNode.vy = 0;
+      if (!mapDraggingNode.pinned) {
+        mapDraggingNode.orbitR = Math.hypot(w.x - cx, w.y - cy);
+        mapDraggingNode.angle = Math.atan2(w.y - cy, w.x - cx);
+      }
       if (Math.hypot(e.clientX - mapLast.x, e.clientY - mapLast.y) > 4) mapDownNode = null;
       return;
     }
