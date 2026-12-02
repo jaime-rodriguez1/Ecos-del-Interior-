@@ -111,17 +111,40 @@ export default async function handler(request, response) {
 
   const proveedores = [
     {
-      nombre: 'groq',
+      nombre: 'groq-120b',
       url: 'https://api.groq.com/openai/v1/chat/completions',
       key: process.env.GROQ_API_KEY,
-      model: 'llama-3.3-70b-versatile',
-      tipo: 'openai'
+      model: 'openai/gpt-oss-120b',
+      tipo: 'openai',
+      reasoningEffort: 'low'
+    },
+    {
+      nombre: 'groq-20b',
+      url: 'https://api.groq.com/openai/v1/chat/completions',
+      key: process.env.GROQ_API_KEY,
+      model: 'openai/gpt-oss-20b',
+      tipo: 'openai',
+      reasoningEffort: 'low'
+    },
+    {
+      nombre: 'gemini-3.5-lite',
+      url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
+      key: process.env.GEMINI_API_KEY,
+      model: 'gemini-3.5-flash-lite',
+      tipo: 'gemini'
+    },
+    {
+      nombre: 'gemini-2.5-lite',
+      url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent',
+      key: process.env.GEMINI_API_KEY,
+      model: 'gemini-2.5-flash-lite',
+      tipo: 'gemini'
     },
     {
       nombre: 'openrouter',
       url: 'https://openrouter.ai/api/v1/chat/completions',
       key: process.env.OPENROUTER_API_KEY,
-      model: 'nvidia/nemotron-30b',
+      model: 'openrouter/free',
       tipo: 'openai',
       extraHeaders: {
         'HTTP-Referer': 'https://ecosdelinterior.vercel.app',
@@ -129,30 +152,28 @@ export default async function handler(request, response) {
       }
     },
     {
-      nombre: 'gemini',
-      url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
-      key: process.env.GEMINI_API_KEY,
-      model: 'gemini-2.0-flash',
-      tipo: 'gemini'
-    },
-    {
       nombre: 'cohere',
-      url: 'https://api.cohere.com/v1/chat',
+      url: 'https://api.cohere.com/v2/chat',
       key: process.env.COHERE_API_KEY,
-      model: 'command-r-plus-08-2024',
-      tipo: 'cohere'
+      model: 'command-a-03-2025',
+      tipo: 'cohere-v2'
     },
     {
       nombre: 'huggingface',
-      url: 'https://router.huggingface.co/hf-inference/models/meta-llama/Llama-3.2-3B-Instruct',
+      url: 'https://router.huggingface.co/v1/chat/completions',
       key: process.env.HUGGINGFACE_API_KEY,
       model: 'meta-llama/Llama-3.2-3B-Instruct',
-      tipo: 'huggingface'
+      tipo: 'openai'
     }
   ];
 
-  for (const p of proveedores) {
-    if (!p.key) continue;
+  const activos = proveedores.filter(p => Boolean(p.key));
+  if (activos.length === 0) {
+    return response.status(503).json({ error: 'No hay claves de API de IA configuradas en el servidor' });
+  }
+
+  const errores = [];
+  for (const p of activos) {
     try {
       const aforismo = await llamarProveedor(p, prompt);
       if (aforismo) {
@@ -162,12 +183,15 @@ export default async function handler(request, response) {
         }
         return response.status(200).json({ aforismo, proveedor: p.nombre, guardado });
       }
+      errores.push(`${p.nombre}: vacío`);
     } catch (error) {
-      console.warn(`Falló ${p.nombre}:`, error.message);
+      const msg = String(error?.message || 'error').slice(0, 90);
+      console.warn(`Falló ${p.nombre}:`, msg);
+      errores.push(`${p.nombre}: ${msg}`);
     }
   }
 
-  return response.status(502).json({ error: 'No se pudo generar el aforismo' });
+  return response.status(502).json({ error: `No se pudo generar el aforismo (${errores.slice(0, 3).join(' · ')})` });
 }
 
 async function llamarProveedor(p, prompt) {
@@ -179,61 +203,65 @@ async function llamarProveedor(p, prompt) {
       'Authorization': `Bearer ${p.key}`,
       ...(p.extraHeaders || {})
     };
+    const payload = {
+      model: p.model,
+      messages: [
+        { role: 'system', content: SYSTEM_AFORISMO },
+        { role: 'user', content: prompt }
+      ],
+      max_tokens: p.reasoningEffort ? 350 : 120,
+      temperature: 0.75
+    };
+    if (p.reasoningEffort) payload.reasoning_effort = p.reasoningEffort;
+    body = JSON.stringify(payload);
+  } else if (p.tipo === 'gemini') {
+    headers = { 'Content-Type': 'application/json' };
+    body = JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM_AFORISMO }] },
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: { maxOutputTokens: 200, temperature: 0.75 }
+    });
+  } else if (p.tipo === 'cohere-v2') {
+    headers = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${p.key}`
+    };
     body = JSON.stringify({
       model: p.model,
       messages: [
         { role: 'system', content: SYSTEM_AFORISMO },
         { role: 'user', content: prompt }
       ],
-      max_tokens: 90,
+      max_tokens: 120,
       temperature: 0.75
-    });
-  } else if (p.tipo === 'gemini') {
-    headers = { 'Content-Type': 'application/json' };
-    body = JSON.stringify({
-      contents: [{ parts: [{ text: SYSTEM_AFORISMO + '\n\n' + prompt }] }]
-    });
-  } else if (p.tipo === 'cohere') {
-    headers = {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${p.key}`
-    };
-    body = JSON.stringify({
-      model: p.model,
-      message: SYSTEM_AFORISMO + '\n\n' + prompt,
-      max_tokens: 90,
-      temperature: 0.75
-    });
-  } else if (p.tipo === 'huggingface') {
-    headers = {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${p.key}`
-    };
-    body = JSON.stringify({
-      inputs: SYSTEM_AFORISMO + '\n\n' + prompt,
-      parameters: { max_new_tokens: 90, temperature: 0.75 }
     });
   }
 
-  const url = p.tipo === 'gemini' ? `${p.url}?key=${p.key}` : p.url;
+  const url = p.tipo === 'gemini' ? `${p.url}?key=${encodeURIComponent(p.key)}` : p.url;
   const resp = await fetch(url, {
     method: 'POST',
     headers,
     body,
-    signal: AbortSignal.timeout(6000)
+    signal: AbortSignal.timeout(6500)
   });
 
   if (!resp.ok) {
     const errText = await resp.text();
-    throw new Error(`Status ${resp.status}: ${errText.slice(0, 200)}`);
+    throw new Error(`HTTP ${resp.status}: ${errText.slice(0, 120)}`);
   }
 
   const data = await resp.json();
   let texto = '';
-  if (p.tipo === 'openai') texto = data.choices?.[0]?.message?.content || '';
-  else if (p.tipo === 'gemini') texto = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-  else if (p.tipo === 'cohere') texto = data.text || '';
-  else if (p.tipo === 'huggingface') texto = Array.isArray(data) ? (data[0]?.generated_text || '') : (data.generated_text || '');
+  if (p.tipo === 'openai') {
+    texto = data.choices?.[0]?.message?.content || '';
+  } else if (p.tipo === 'gemini') {
+    const parts = data.candidates?.[0]?.content?.parts || [];
+    texto = parts.filter(pt => !pt.thought && pt.text).map(pt => pt.text).join('').trim()
+      || parts.map(pt => pt.text || '').join('').trim();
+  } else if (p.tipo === 'cohere-v2') {
+    const contentArr = data.message?.content;
+    texto = Array.isArray(contentArr) ? contentArr.map(c => c.text || '').join('').trim() : (data.text || '');
+  }
 
   return limpiarAforismo(texto);
 }

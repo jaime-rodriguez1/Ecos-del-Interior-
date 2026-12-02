@@ -317,12 +317,12 @@
     box.innerHTML = `<div class="ai-box-header">✦ Procesando ${App.escapeHtml(tituloModo)}…</div><div class="ai-box-body">Consultando la mente filosófica…</div>`;
     try {
       const todosLosEcos = App.getPosts();
-      const ecosPayload = todosLosEcos.slice(0, 40).map(p => ({
+      const ecosPayload = opts.omitirEcosContexto ? [] : todosLosEcos.slice(0, 30).map(p => ({
         titulo: p.title,
         categoria: p.tag,
         autor: p.author,
-        resumen: (p.content || '').slice(0, 220),
-        comentarios: (p.comments || []).slice(-4).map(c => `${c.author || 'Lector'}: ${String(c.text || '').slice(0, 110)}`)
+        resumen: (p.content || '').slice(0, 180),
+        comentarios: (p.comments || []).slice(-3).map(c => `${c.author || 'Lector'}: ${String(c.text || '').slice(0, 90)}`)
       }));
       const resp = await fetch('/api/ai-features', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -335,7 +335,7 @@
           ecos: ecosPayload
         })
       });
-      const data = await resp.json();
+      const data = await resp.json().catch(() => ({}));
       const header = box.querySelector('.ai-box-header');
       const body = box.querySelector('.ai-box-body');
       if (!resp.ok || data.error) {
@@ -389,8 +389,8 @@
     const run = () => {
       const val = document.getElementById('iaPostSelect').value;
       if (val === '__ALL__') {
-        const corpus = construirCorpusEcos(posts, true, 12500);
-        llamarIA(modo, { title: 'Obra completa: Ecos del Interior', content: corpus }, 'iaModalBox');
+        const corpus = construirCorpusEcos(posts, true, 9000);
+        llamarIA(modo, { title: 'Obra completa: Ecos del Interior', content: corpus }, 'iaModalBox', { omitirEcosContexto: true });
       } else {
         const chosen = posts.find(p => p.id === val);
         if (chosen) llamarIA(modo, chosen, 'iaModalBox');
@@ -448,11 +448,11 @@
         if (box) box.querySelector('.ai-box-body').textContent = 'No hay ecos publicados en esta categoría todavía.';
         return;
       }
-      const corpus = construirCorpusEcos(seleccionados, true, 13000);
+      const corpus = construirCorpusEcos(seleccionados, true, 9500);
       const tituloAnalisis = scope === '__ALL__'
         ? `Todos los ecos publicados (${seleccionados.length} ecos)`
         : `Todos los ecos de ${scope} (${seleccionados.length} ecos)`;
-      llamarIA('debates', { title: tituloAnalisis, content: corpus }, 'debateModalBox');
+      llamarIA('debates', { title: tituloAnalisis, content: corpus }, 'debateModalBox', { omitirEcosContexto: true });
     };
 
     document.getElementById('debateRunBtn').onclick = runDebate;
@@ -611,25 +611,78 @@
     const mount = document.getElementById('anunciosMount');
     if (!mount || !App.supabase) return;
     try {
-      const { data } = await App.supabase.from('announcements').select('*').eq('active', true).order('created_at', { ascending: false });
+      let res = await App.supabase.from('announcements').select('*').eq('active', true).order('created_at', { ascending: false });
+      if (res.error) {
+        res = await App.supabase.from('announcements').select('*').order('created_at', { ascending: false });
+      }
+      const data = res.data;
       if (!data || data.length === 0) { mount.innerHTML = ''; return; }
       const isAdmin = App.getRole() === 'admin';
-      mount.innerHTML = `<div class="anuncios-banner">${data.map(a => `<div class="anuncio-card"><div><h4>📢 ${App.escapeHtml(a.title)}</h4><p>${App.escapeHtml(a.content)}</p></div>${isAdmin ? `<button class="btn-ghost" onclick="window._delAnuncio('${App.escapeHtml(a.id)}')">✕</button>` : ''}</div>`).join('')}</div>`;
-    } catch (e) {}
+      mount.innerHTML = `<div class="anuncios-banner">${data.map(a => {
+        const icon = a.priority === 'urgente' ? '🔔' : a.priority === 'destacado' ? '✦' : '📢';
+        const texto = a.content ?? a.message ?? '';
+        return `<div class="anuncio-card"><div><h4>${icon} ${App.escapeHtml(a.title || 'Anuncio')}</h4><p>${App.escapeHtml(texto)}</p></div>${isAdmin ? `<button class="btn-ghost" title="Eliminar anuncio" onclick="window._delAnuncio('${App.escapeHtml(a.id)}')">✕</button>` : ''}</div>`;
+      }).join('')}</div>`;
+    } catch (e) {
+      console.warn('Error cargando anuncios:', e);
+    }
   }
-  window._delAnuncio = async id => { await App.adminAction('delete_announcement', { id }); cargarAnuncios(); };
+  window._delAnuncio = async id => {
+    try {
+      await App.adminAction('delete_announcement', { id });
+      await cargarAnuncios();
+      App.showToast('Anuncio eliminado');
+    } catch (e) {
+      App.showToast('Error al eliminar anuncio: ' + (e.message || 'error'));
+    }
+  };
 
   function abrirCrearAnuncio() {
     abrirModalExt(`
       <h2>Publicar <em>Anuncio</em></h2>
-      <div class="field"><label>Título</label><input class="input" id="anTit"></div>
-      <div class="field"><label>Mensaje</label><textarea class="textarea" id="anMsg"></textarea></div>
-      <button class="btn-primary" id="anGo">Publicar</button>`);
-    document.getElementById('anGo').onclick = async () => {
-      const title = document.getElementById('anTit').value.trim(), content = document.getElementById('anMsg').value.trim();
-      if (!title || !content) return;
-      await App.adminAction('create_announcement', { title, content, priority: 'normal' });
-      cerrarModalExt(); cargarAnuncios(); App.showToast('📢 Anuncio publicado');
+      <p class="sub">El anuncio aparecerá destacado en la parte superior para todos los lectores.</p>
+      <form id="anuncioForm">
+        <div class="field"><label>Título</label><input class="input" id="anTit" placeholder="Ej. Nueva reflexión colectiva…" maxlength="120" required></div>
+        <div class="field"><label>Prioridad</label>
+          <select class="select" id="anPri">
+            <option value="normal">📢 Normal</option>
+            <option value="destacado">✦ Destacado</option>
+            <option value="urgente">🔔 Importante</option>
+          </select>
+        </div>
+        <div class="field"><label>Mensaje</label><textarea class="textarea" id="anMsg" placeholder="Escribe el mensaje del anuncio…" maxlength="600" required></textarea></div>
+        <div id="anErr" style="color:var(--danger);font-size:.84rem;min-height:1.2em;margin-bottom:.7rem"></div>
+        <div class="composer-actions" style="margin-top:.5rem">
+          <button type="submit" class="btn-primary" id="anGo">📢 Publicar anuncio</button>
+          <button type="button" class="btn-ghost" onclick="window._closeExt()">Cancelar</button>
+        </div>
+      </form>`);
+    document.getElementById('anuncioForm').onsubmit = async (ev) => {
+      ev.preventDefault();
+      const errEl = document.getElementById('anErr');
+      const btn = document.getElementById('anGo');
+      const title = document.getElementById('anTit').value.trim();
+      const content = document.getElementById('anMsg').value.trim();
+      const priority = document.getElementById('anPri').value || 'normal';
+      errEl.textContent = '';
+      if (!title || !content) {
+        errEl.textContent = 'Por favor escribe un título y un mensaje.';
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Publicando…';
+      try {
+        await App.adminAction('create_announcement', { title, content, priority });
+        cerrarModalExt();
+        await cargarAnuncios();
+        App.showToast('📢 Anuncio publicado');
+      } catch (e) {
+        errEl.textContent = e.message || 'No se pudo publicar el anuncio.';
+        App.showToast('Error: ' + (e.message || 'No se pudo publicar el anuncio'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📢 Publicar anuncio';
+      }
     };
   }
 

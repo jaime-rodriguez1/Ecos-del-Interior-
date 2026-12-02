@@ -66,14 +66,35 @@ export default async function handler(request, response) {
       }
 
       case 'create_announcement': {
-        const { error } = await adminDb.from('announcements').insert({
-          title: payload.title,
-          content: payload.content,
-          priority: payload.priority || 'normal',
-          active: true
-        });
-        if (error) throw error;
-        return response.status(200).json({ ok: true });
+        const title = String(payload?.title || '').trim();
+        const content = String(payload?.content || '').trim();
+        const priority = String(payload?.priority || 'normal').trim();
+        if (!title || !content) {
+          return response.status(400).json({ error: 'Título y mensaje son obligatorios' });
+        }
+
+        const intentos = [
+          { title, content, priority, active: true },
+          { id: 'an-' + Date.now(), title, content, priority, active: true },
+          { title, content, active: true },
+          { id: 'an-' + Date.now(), title, content, active: true },
+          { title, content },
+          { title, message: content, active: true }
+        ];
+
+        let ultimoError = null;
+        for (const fila of intentos) {
+          const { data, error } = await adminDb.from('announcements').insert(fila).select().maybeSingle();
+          if (!error) {
+            return response.status(200).json({ ok: true, announcement: data || fila });
+          }
+          ultimoError = error;
+          const msg = String(error.message || '').toLowerCase();
+          const esErrorEsquema = msg.includes('column') || msg.includes('null value in column "id"') || msg.includes('check constraint');
+          if (!esErrorEsquema) break;
+        }
+
+        throw ultimoError || new Error('No se pudo publicar el anuncio');
       }
 
       case 'delete_announcement': {

@@ -79,17 +79,40 @@ export default async function handler(request, response) {
 
   const proveedores = [
     {
-      nombre: 'groq',
+      nombre: 'groq-120b',
       url: 'https://api.groq.com/openai/v1/chat/completions',
       key: process.env.GROQ_API_KEY,
-      model: 'llama-3.3-70b-versatile',
-      tipo: 'openai'
+      model: 'openai/gpt-oss-120b',
+      tipo: 'openai',
+      reasoningEffort: 'low'
+    },
+    {
+      nombre: 'groq-20b',
+      url: 'https://api.groq.com/openai/v1/chat/completions',
+      key: process.env.GROQ_API_KEY,
+      model: 'openai/gpt-oss-20b',
+      tipo: 'openai',
+      reasoningEffort: 'low'
+    },
+    {
+      nombre: 'gemini-3.5-lite',
+      url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
+      key: process.env.GEMINI_API_KEY,
+      model: 'gemini-3.5-flash-lite',
+      tipo: 'gemini'
+    },
+    {
+      nombre: 'gemini-2.5-lite',
+      url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent',
+      key: process.env.GEMINI_API_KEY,
+      model: 'gemini-2.5-flash-lite',
+      tipo: 'gemini'
     },
     {
       nombre: 'openrouter',
       url: 'https://openrouter.ai/api/v1/chat/completions',
       key: process.env.OPENROUTER_API_KEY,
-      model: 'nvidia/nemotron-30b',
+      model: 'openrouter/free',
       tipo: 'openai',
       extraHeaders: {
         'HTTP-Referer': 'https://ecosdelinterior.vercel.app',
@@ -97,34 +120,39 @@ export default async function handler(request, response) {
       }
     },
     {
-      nombre: 'gemini',
-      url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
-      key: process.env.GEMINI_API_KEY,
-      model: 'gemini-2.0-flash',
-      tipo: 'gemini'
-    },
-    {
       nombre: 'cohere',
-      url: 'https://api.cohere.com/v1/chat',
+      url: 'https://api.cohere.com/v2/chat',
       key: process.env.COHERE_API_KEY,
-      model: 'command-r-plus-08-2024',
-      tipo: 'cohere'
+      model: 'command-a-03-2025',
+      tipo: 'cohere-v2'
     }
   ];
 
-  for (const p of proveedores) {
-    if (!p.key) continue;
+  const activos = proveedores.filter(p => Boolean(p.key));
+  if (activos.length === 0) {
+    return response.status(503).json({
+      error: 'No hay claves de API de IA configuradas en el servidor (GROQ_API_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY o COHERE_API_KEY).'
+    });
+  }
+
+  const errores = [];
+  for (const p of activos) {
     try {
       const texto = await llamarProveedor(p, prompt);
       if (texto) {
         return response.status(200).json({ resultado: texto, proveedor: p.nombre, mode });
       }
+      errores.push(`${p.nombre}: respuesta vacía`);
     } catch (e) {
-      console.warn(`Falló ${p.nombre}:`, e.message);
+      const msg = String(e?.message || 'error').slice(0, 90);
+      console.warn(`Falló ${p.nombre}:`, msg);
+      errores.push(`${p.nombre}: ${msg}`);
     }
   }
 
-  return response.status(502).json({ error: 'Ningún proveedor respondió a tiempo' });
+  return response.status(502).json({
+    error: `Ningún proveedor de IA respondió correctamente. Intenta de nuevo en unos segundos. (${errores.slice(0, 3).join(' · ')})`
+  });
 }
 
 async function llamarProveedor(p, prompt) {
@@ -136,51 +164,69 @@ async function llamarProveedor(p, prompt) {
       'Authorization': `Bearer ${p.key}`,
       ...(p.extraHeaders || {})
     };
-    body = JSON.stringify({
+    const payload = {
       model: p.model,
       messages: [
         { role: 'system', content: prompt.system },
         { role: 'user', content: prompt.user }
       ],
-      max_tokens: 1400,
+      max_tokens: 2000,
       temperature: 0.75
-    });
+    };
+    if (p.reasoningEffort) payload.reasoning_effort = p.reasoningEffort;
+    body = JSON.stringify(payload);
   } else if (p.tipo === 'gemini') {
     headers = { 'Content-Type': 'application/json' };
     body = JSON.stringify({
-      contents: [{ parts: [{ text: prompt.system + '\n\n' + prompt.user }] }]
+      systemInstruction: { parts: [{ text: prompt.system }] },
+      contents: [{ role: 'user', parts: [{ text: prompt.user }] }],
+      generationConfig: { maxOutputTokens: 1600, temperature: 0.75 }
     });
-  } else if (p.tipo === 'cohere') {
+  } else if (p.tipo === 'cohere-v2') {
     headers = {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${p.key}`
     };
     body = JSON.stringify({
       model: p.model,
-      message: prompt.system + '\n\n' + prompt.user,
-      max_tokens: 1400,
+      messages: [
+        { role: 'system', content: prompt.system },
+        { role: 'user', content: prompt.user }
+      ],
+      max_tokens: 1600,
       temperature: 0.75
     });
   }
 
-  const url = p.tipo === 'gemini' ? `${p.url}?key=${p.key}` : p.url;
+  const url = p.tipo === 'gemini' ? `${p.url}?key=${encodeURIComponent(p.key)}` : p.url;
   const resp = await fetch(url, {
     method: 'POST',
     headers,
     body,
-    signal: AbortSignal.timeout(8000)
+    signal: AbortSignal.timeout(7000)
   });
 
   if (!resp.ok) {
     const errText = await resp.text();
-    throw new Error(`Status ${resp.status}: ${errText.slice(0, 200)}`);
+    throw new Error(`HTTP ${resp.status}: ${errText.slice(0, 120)}`);
   }
 
   const data = await resp.json();
   let texto = '';
-  if (p.tipo === 'openai') texto = data.choices?.[0]?.message?.content || '';
-  else if (p.tipo === 'gemini') texto = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-  else if (p.tipo === 'cohere') texto = data.text || '';
+  if (p.tipo === 'openai') {
+    texto = data.choices?.[0]?.message?.content || '';
+  } else if (p.tipo === 'gemini') {
+    const parts = data.candidates?.[0]?.content?.parts || [];
+    texto = parts.filter(pt => !pt.thought && pt.text).map(pt => pt.text).join('').trim()
+      || parts.map(pt => pt.text || '').join('').trim();
+  } else if (p.tipo === 'cohere-v2') {
+    const contentArr = data.message?.content;
+    if (Array.isArray(contentArr)) {
+      texto = contentArr.map(c => c.text || '').join('').trim();
+    } else {
+      texto = data.text || '';
+    }
+  }
 
   return texto.replace(/^```(?:json|markdown|md)?\s*/i, '').replace(/```$/i, '').trim();
 }

@@ -141,23 +141,55 @@ nav{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
 .modal-close{position:absolute;top:.8rem;right:.8rem;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.5);border:1px solid var(--border);color:var(--text-dim);cursor:pointer;font-size:1rem;display:grid;place-items:center;z-index:5}
 .modal-close:hover{color:var(--text);background:var(--surface-2)}
 
-.auth-choice-modal{max-width:620px;padding:2rem 1.6rem}
-.auth-choice-modal h2{font-family:var(--font-serif);font-size:1.55rem;font-weight:400;text-align:center;margin-bottom:.4rem}
-.auth-choice-modal h2 em{font-style:italic;color:var(--accent)}
-.auth-choice-sub{color:var(--text-dim);font-size:.88rem;text-align:center;margin-bottom:1.5rem}
-.role-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
-.role-card{background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem 1rem;cursor:pointer;text-align:center;transition:all .25s}
-.role-card:hover{transform:translateY(-3px);border-color:var(--accent)}
-.role-card h3{font-family:var(--font-serif);font-size:1.15rem;font-weight:400;margin-bottom:.4rem}
-.role-card p{font-size:.78rem;color:var(--text-dim)}
-
-.role-modal{max-width:400px;padding:1.8rem 1.5rem}
-.role-modal h2{font-family:var(--font-serif);font-size:1.25rem;font-weight:400;color:var(--accent);margin-bottom:.5rem;text-align:center}
-.role-modal .sub{color:var(--text-dim);font-size:.84rem;text-align:center;margin-bottom:1.2rem}
-.role-modal .field{margin-bottom:.8rem}
-.role-modal .actions{display:flex;gap:.6rem;margin-top:1.2rem}
-.role-modal .actions button{flex:1}
-.role-error{color:var(--danger);font-size:.82rem;text-align:center;margin-top:.6rem;min-height:1.2em}
+.auth-modal{max-width:460px;padding:0;overflow:hidden}
+.auth-head{padding:2rem 2rem 1.2rem;text-align:center;background:radial-gradient(circle at 50% -20%,var(--accent-glow),transparent 70%);border-bottom:1px solid var(--border)}
+.auth-brand{width:46px;height:46px;margin:0 auto .85rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--accent-soft),var(--accent) 55%,#6b5410);display:grid;place-items:center;font-family:var(--font-serif);font-size:1.3rem;color:#0a0a0c;box-shadow:0 0 0 4px var(--accent-glow)}
+.auth-head h2{font-family:var(--font-serif);font-size:1.5rem;font-weight:400;margin-bottom:.3rem}
+.auth-head h2 em{font-style:italic;color:var(--accent)}
+.auth-head .sub{color:var(--text-dim);font-size:.84rem;line-height:1.5}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr .75fr;gap:.35rem;background:var(--bg-soft);border:1px solid var(--border);border-radius:10px;padding:.28rem;margin:1.2rem 2rem 0}
+.auth-tab{background:transparent;border:none;color:var(--text-dim);padding:.55rem .5rem;border-radius:7px;font-size:.82rem;font-weight:500;cursor:pointer;font-family:var(--font-sans);transition:all .2s}
+.auth-tab:hover{color:var(--text)}
+.auth-tab.active{background:var(--surface);color:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.25);border:1px solid rgba(201,162,39,.3)}
+.auth-body{padding:1.3rem 2rem 1.9rem}
+.auth-body .field{margin-bottom:.95rem}
+.auth-body .field label{display:flex;justify-content:space-between;align-items:center}
+.pass-wrap{position:relative}
+.pass-wrap .input{padding-right:2.7rem}
+.pass-toggle{position:absolute;right:.55rem;top:50%;transform:translateY(-50%);background:transparent;border:none;color:var(--text-faint);cursor:pointer;font-size:.95rem;padding:.25rem .4rem;border-radius:6px;line-height:1}
+.pass-toggle:hover{color:var(--accent)}
+.auth-link{background:none;border:none;color:var(--accent);font-size:.78rem;cursor:pointer;padding:0;font-family:var(--font-sans);text-decoration:none}
+.auth-link:hover{text-decoration:underline}
+.strength-meter{margin-top:.45rem}
+.strength-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:.3rem;margin-bottom:.3rem}
+.strength-bar{height:4px;border-radius:4px;background:var(--border);transition:background .25s}
+.strength-label{font-size:.74rem;color:var(--text-faint);display:flex;justify-content:space-between;align-items:center}
+.auth-check{display:flex;align-items:flex-start;gap:.55rem;font-size:.82rem;color:var(--text-dim);margin:.4rem 0 1rem;cursor:pointer;user-select:none}
+.auth-check input{margin-top:.22rem;accent-color:var(--accent);cursor:pointer}
+.auth-alert{border-radius:var(--radius-sm);padding:.75rem .95rem;font-size:.83rem;line-height:1.5;margin-bottom:1rem;display:none}
+.auth-alert.show{display:block}
+.auth-alert.error{background:rgba(194,91,91,.13);border:1px solid rgba(194,91,91,.45);color:#f09c9c}
+.auth-alert.success{background:rgba(76,175,119,.13);border:1px solid rgba(76,175,119,.45);color:#9be2b8}
+.auth-alert.info{background:var(--accent-glow);border:1px solid rgba(201,162,39,.45);color:var(--text)}
+[data-theme="light"] .auth-alert.error,[data-theme="day"] .auth-alert.error,[data-theme="dawn"] .auth-alert.error{color:#8f2424}
+[data-theme="light"] .auth-alert.success,[data-theme="day"] .auth-alert.success,[data-theme="dawn"] .auth-alert.success{color:#1c6b41}
+.auth-submit{width:100%;padding:.78rem 1.2rem;font-size:.92rem;margin-top:.2rem}
+.auth-footer{text-align:center;margin-top:1.15rem;padding-top:1rem;border-top:1px solid var(--border);font-size:.82rem;color:var(--text-dim)}
+.auth-success-card{text-align:center;padding:.8rem 0}
+.auth-success-icon{width:54px;height:54px;margin:0 auto .9rem;border-radius:50%;background:rgba(76,175,119,.15);border:1px solid rgba(76,175,119,.45);display:grid;place-items:center;font-size:1.5rem}
+.auth-success-card h3{font-family:var(--font-serif);font-size:1.25rem;font-weight:400;margin-bottom:.5rem}
+.auth-success-card p{font-size:.86rem;color:var(--text-dim);margin-bottom:1.2rem;line-height:1.6}
+.account-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1.2rem}
+.account-stat{background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.7rem .5rem;text-align:center}
+.account-stat b{display:block;font-family:var(--font-serif);font-size:1.2rem;color:var(--accent);font-weight:400}
+.account-stat span{font-size:.72rem;color:var(--text-faint)}
+.role-badge.clickable{cursor:pointer;transition:all .2s}
+.role-badge.clickable:hover{border-color:var(--accent);background:var(--accent-glow)}
+@media (max-width:520px){
+  .auth-head{padding:1.6rem 1.3rem 1rem}
+  .auth-tabs{margin:1rem 1.3rem 0}
+  .auth-body{padding:1.1rem 1.3rem 1.5rem}
+}
 
 .reader-cover{height:200px;background-size:cover;background-position:center;position:relative}
 .reader-cover::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--surface),transparent 70%)}
@@ -229,37 +261,53 @@ footer{border-top:1px solid var(--border);padding:2.5rem 1.5rem;text-align:cente
 
 <div class="scroll-progress" id="scrollProgress"></div>
 
-<div class="overlay" id="authChoiceOverlay" onclick="if(event.target===this)closeAuthChoice()">
-  <div class="modal auth-choice-modal">
-    <button class="modal-close" onclick="closeAuthChoice()">✕</button>
-    <h2>Entrar como <em>Autor</em></h2>
-    <p class="auth-choice-sub">Como visitante puedes leer, reaccionar y comentar libremente sin iniciar sesión.</p>
-    <div class="role-cards">
-      <div class="role-card" onclick="openRoleModal('writer')">
-        <h3>✍️ Escritor</h3>
-        <p>Publica y gestiona tus propios ecos filosóficos.</p>
-      </div>
-      <div class="role-card" onclick="openRoleModal('admin')">
-        <h3>👑 Administrador</h3>
-        <p>Moderación general, anuncios y resumen mensual.</p>
-      </div>
+<div class="overlay" id="authOverlay" onclick="if(event.target===this)closeAuthModal()">
+  <div class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <button class="modal-close" onclick="closeAuthModal()" aria-label="Cerrar">✕</button>
+    <div class="auth-head">
+      <div class="auth-brand">◉</div>
+      <h2 id="authModalTitle">Bienvenido a <em>Ecos</em></h2>
+      <p class="sub" id="authModalSub">Inicia sesión para publicar, editar y gestionar tus reflexiones.</p>
+    </div>
+    <div class="auth-tabs" id="authTabs">
+      <button type="button" class="auth-tab active" data-tab="login" onclick="setAuthTab('login')">Iniciar sesión</button>
+      <button type="button" class="auth-tab" data-tab="register" onclick="setAuthTab('register')">Crear cuenta</button>
+      <button type="button" class="auth-tab" data-tab="admin" onclick="setAuthTab('admin')">Admin</button>
+    </div>
+    <div class="auth-body">
+      <div class="auth-alert" id="authAlert" role="alert"></div>
+      <div id="authContent"></div>
     </div>
   </div>
 </div>
 
-<div class="overlay" id="roleOverlay" onclick="if(event.target===this)closeRoleModal()">
-  <div class="modal role-modal">
-    <button class="modal-close" onclick="closeRoleModal()">✕</button>
-    <h2 id="roleModalTitle">Acceso</h2>
-    <p class="sub" id="roleModalSub"></p>
-    <form onsubmit="event.preventDefault();submitRole()">
-      <div id="roleModalFields"></div>
-      <div class="role-error" id="roleError"></div>
-      <div class="actions">
-        <button type="submit" class="btn-primary" id="roleModalBtn">Entrar</button>
-        <button type="button" class="btn-ghost" onclick="closeRoleModal()">Volver</button>
+<div class="overlay" id="accountOverlay" onclick="if(event.target===this)closeAccountModal()">
+  <div class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+    <button class="modal-close" onclick="closeAccountModal()" aria-label="Cerrar">✕</button>
+    <div class="auth-head">
+      <div class="auth-brand" id="accountAvatar">E</div>
+      <h2 id="accountModalTitle">Tu <em>Cuenta</em></h2>
+      <p class="sub" id="accountEmail"></p>
+    </div>
+    <div class="auth-body">
+      <div class="account-stats" id="accountStats"></div>
+      <div class="auth-alert" id="accountAlert" role="alert"></div>
+      <form onsubmit="event.preventDefault();saveAccountSettings()">
+        <div class="field">
+          <label for="accDisplayName">Nombre visible / Seudónimo</label>
+          <input class="input" id="accDisplayName" maxlength="30" required placeholder="Tu nombre como autor">
+        </div>
+        <label class="auth-check">
+          <input type="checkbox" id="accMonthlySummary">
+          <span>Recibir el Resumen Mensual de Ecos del Interior en mi correo</span>
+        </label>
+        <button type="submit" class="btn-primary auth-submit" id="accSaveBtn">Guardar cambios</button>
+      </form>
+      <div class="auth-footer" style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap">
+        <button type="button" class="auth-link" onclick="sendAccountPasswordReset()">Cambiar contraseña</button>
+        <button type="button" class="btn-ghost" style="padding:.4rem .85rem;font-size:.8rem" onclick="closeAccountModal();confirmLogout()">Cerrar sesión</button>
       </div>
-    </form>
+    </div>
   </div>
 </div>
 
@@ -271,12 +319,13 @@ footer{border-top:1px solid var(--border);padding:2.5rem 1.5rem;text-align:cente
       <div class="logo-text">Ecos <span>del</span> Interior</div>
     </div>
     <nav id="mainNav">
-      <span class="role-badge" id="roleBadge">👁 Visitante</span>
+      <span class="role-badge" id="roleBadge" onclick="onRoleBadgeClick()">👁 Visitante</span>
       <button class="view-btn active" id="viewPosts" onclick="setView('posts')">📜 Ecos</button>
       <button class="view-btn" id="viewMap" onclick="setView('map')">🕸 Mapa</button>
       <button class="icon-btn" id="themeToggle" onclick="toggleTheme()" title="Cambiar tema">🌙</button>
       <button class="btn-primary" id="btnWrite" style="display:none" onclick="openComposer()">+ Escribir</button>
-      <button class="view-btn" id="btnAuth" onclick="openAuthChoice()">🔑 Acceder</button>
+      <button class="view-btn" id="btnAuth" onclick="openAuthModal('login')">Iniciar sesión</button>
+      <button class="btn-primary" id="btnRegister" onclick="openAuthModal('register')">Crear cuenta</button>
       <button class="icon-btn" id="btnLogout" style="display:none" onclick="confirmLogout()" title="Cerrar sesión">⎋</button>
     </nav>
   </div>
@@ -594,91 +643,565 @@ function createParticles() {
   }
 }
 
-function openAuthChoice() { document.getElementById('authChoiceOverlay').classList.add('show'); }
-function closeAuthChoice() { document.getElementById('authChoiceOverlay').classList.remove('show'); }
+let authTab = 'login';
+let lastPendingConfirmEmail = '';
 
-function openRoleModal(mode) {
-  closeAuthChoice();
-  state.roleModalMode = mode;
-  document.getElementById('roleError').textContent = '';
-  const fields = document.getElementById('roleModalFields');
-  if (mode === 'admin') {
-    document.getElementById('roleModalTitle').textContent = 'Acceso para Administrador';
-    document.getElementById('roleModalSub').textContent = 'Introduce tu contraseña maestra.';
-    fields.innerHTML = `<div class="field"><input class="input" type="password" id="rolePass" placeholder="Contraseña"></div>`;
-  } else {
-    document.getElementById('roleModalTitle').textContent = 'Acceso para Escritor';
-    document.getElementById('roleModalSub').textContent = 'Entra con tu correo o crea tu cuenta automáticamente.';
-    fields.innerHTML = `
-      <div class="field"><input class="input" type="email" id="writerEmail" placeholder="tu@correo.com"></div>
-      <div class="field"><input class="input" type="password" id="writerPass" placeholder="Contraseña (mín. 6 caracteres)"></div>`;
+function traducirErrorAuth(msg) {
+  const m = String(msg || '').toLowerCase();
+  if (!m) return 'Ocurrió un error inesperado. Intenta de nuevo.';
+  if (m.includes('invalid login credentials') || m.includes('invalid credentials')) {
+    return 'Correo o contraseña incorrectos. Verifica tus datos e inténtalo de nuevo.';
   }
-  document.getElementById('roleOverlay').classList.add('show');
+  if (m.includes('email not confirmed')) {
+    return 'Tu correo electrónico aún no ha sido confirmado. Revisa tu bandeja de entrada o carpeta de spam.';
+  }
+  if (m.includes('user already registered') || m.includes('already exists')) {
+    return 'Ya existe una cuenta registrada con este correo. Puedes iniciar sesión directamente.';
+  }
+  if (m.includes('password should be at least') || m.includes('weak password')) {
+    return 'La contraseña debe tener al menos 8 caracteres y combinar letras y números.';
+  }
+  if (m.includes('rate limit') || m.includes('too many requests') || m.includes('for security purposes')) {
+    return 'Demasiados intentos en poco tiempo. Espera unos momentos antes de volver a intentar.';
+  }
+  if (m.includes('invalid email') || m.includes('unable to validate email')) {
+    return 'Introduce una dirección de correo electrónico válida.';
+  }
+  if (m.includes('network') || m.includes('fetch')) {
+    return 'Error de conexión con el servidor. Verifica tu internet e inténtalo de nuevo.';
+  }
+  return msg;
 }
-function closeRoleModal() { document.getElementById('roleOverlay').classList.remove('show'); }
 
-async function submitRole() {
-  const err = document.getElementById('roleError');
-  const btn = document.getElementById('roleModalBtn');
-  err.textContent = '';
+function showAuthAlert(type, html) {
+  const el = document.getElementById('authAlert');
+  if (!el) return;
+  if (!html) {
+    el.className = 'auth-alert';
+    el.innerHTML = '';
+    return;
+  }
+  el.className = `auth-alert show ${type}`;
+  el.innerHTML = html;
+}
 
-  if (state.roleModalMode === 'admin') {
-    const pass = document.getElementById('rolePass').value;
-    if (!pass) { err.textContent = 'Escribe la contraseña'; return; }
-    btn.disabled = true; btn.textContent = 'Verificando…';
-    try {
-      const resp = await fetch('/api/verificar-admin', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: pass })
-      });
-      const data = await resp.json();
-      if (data.valid) {
-        localStorage.setItem('ecos_admin_session', JSON.stringify({ token: data.token, expira: data.expira }));
-        state.user = { id: 'admin', email: 'admin@local' };
-        state.role = 'admin';
-        state.writer = 'Administrador';
-        closeRoleModal();
-        refreshAuthUI();
-        showToast('Sesión de administrador iniciada 👑');
-        if (state.dbIsEmpty) await seedDatabaseIfEmpty();
-      } else {
-        err.textContent = data.error || 'Contraseña incorrecta';
-      }
-    } catch (e) { err.textContent = 'Error de conexión'; }
-    finally { btn.disabled = false; btn.textContent = 'Entrar'; }
+function showAccountAlert(type, text) {
+  const el = document.getElementById('accountAlert');
+  if (!el) return;
+  if (!text) {
+    el.className = 'auth-alert';
+    el.textContent = '';
+    return;
+  }
+  el.className = `auth-alert show ${type}`;
+  el.textContent = text;
+}
+
+function togglePasswordVis(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  if (!inp) return;
+  const isPass = inp.type === 'password';
+  inp.type = isPass ? 'text' : 'password';
+  btn.textContent = isPass ? '🙈' : '👁';
+  btn.setAttribute('aria-label', isPass ? 'Ocultar contraseña' : 'Mostrar contraseña');
+}
+
+function evaluarFuerzaPassword(pass) {
+  let score = 0;
+  if (pass.length >= 8) score++;
+  if (/[a-z]/.test(pass) && /[A-Z]/.test(pass)) score++;
+  else if (/[a-zA-Z]/.test(pass)) score += 0.5;
+  if (/\d/.test(pass)) score++;
+  if (/[^a-zA-Z0-9]/.test(pass) || pass.length >= 12) score++;
+  const level = Math.min(4, Math.floor(score));
+  const labels = ['', 'Débil', 'Aceptable', 'Buena', 'Fuerte'];
+  const colors = ['', '#c25b5b', '#d99b38', '#8ab858', '#4caf77'];
+  return { level, label: pass ? labels[Math.max(1, level)] : '', color: colors[Math.max(1, level)] };
+}
+
+function updateStrengthUI(pass, prefix = 'reg') {
+  const { level, label, color } = evaluarFuerzaPassword(pass);
+  for (let i = 1; i <= 4; i++) {
+    const bar = document.getElementById(`${prefix}Bar${i}`);
+    if (bar) bar.style.background = (pass && i <= Math.max(1, level)) ? color : 'var(--border)';
+  }
+  const lbl = document.getElementById(`${prefix}StrengthText`);
+  if (lbl) {
+    lbl.textContent = label ? `Seguridad: ${label}` : 'Mín. 8 caracteres con letras y números';
+    lbl.style.color = label ? color : 'var(--text-faint)';
+  }
+}
+
+async function syncWriterProfile(user, { displayName, receiveSummary } = {}) {
+  if (!supabaseClient || !user || !user.id) return;
+  try {
+    const payload = { id: user.id, email: user.email || null };
+    if (displayName) payload.display_name = displayName;
+    if (typeof receiveSummary === 'boolean') payload.receive_monthly_summary = receiveSummary;
+    await supabaseClient.from('profiles').upsert(payload, { onConflict: 'id' });
+  } catch (e) {}
+}
+
+function openAuthModal(tab = 'login') {
+  setAuthTab(tab);
+  document.getElementById('authOverlay').classList.add('show');
+}
+function closeAuthModal() {
+  document.getElementById('authOverlay').classList.remove('show');
+  showAuthAlert('', '');
+}
+function openAuthChoice() { openAuthModal('login'); }
+function closeAuthChoice() { closeAuthModal(); }
+function closeRoleModal() { closeAuthModal(); }
+
+function setAuthTab(tab) {
+  authTab = tab;
+  showAuthAlert('', '');
+  const tabsBar = document.getElementById('authTabs');
+  const showTabs = ['login', 'register', 'admin'].includes(tab);
+  if (tabsBar) {
+    tabsBar.style.display = showTabs ? 'grid' : 'none';
+    tabsBar.querySelectorAll('.auth-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  }
+
+  const titleEl = document.getElementById('authModalTitle');
+  const subEl = document.getElementById('authModalSub');
+  const contentEl = document.getElementById('authContent');
+
+  if (tab === 'login') {
+    titleEl.innerHTML = 'Bienvenido de <em>vuelta</em>';
+    subEl.textContent = 'Inicia sesión con tu cuenta de autor para publicar y gestionar tus ecos.';
+    contentEl.innerHTML = `
+      <form onsubmit="event.preventDefault();submitLogin()">
+        <div class="field">
+          <label for="loginEmail">Correo electrónico</label>
+          <input class="input" type="email" id="loginEmail" autocomplete="email" placeholder="tu@correo.com" required>
+        </div>
+        <div class="field">
+          <label for="loginPass">
+            <span>Contraseña</span>
+            <button type="button" class="auth-link" onclick="setAuthTab('forgot')">¿Olvidaste tu contraseña?</button>
+          </label>
+          <div class="pass-wrap">
+            <input class="input" type="password" id="loginPass" autocomplete="current-password" placeholder="Tu contraseña" required>
+            <button type="button" class="pass-toggle" onclick="togglePasswordVis('loginPass', this)" aria-label="Mostrar contraseña">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary auth-submit" id="authSubmitBtn">Iniciar sesión</button>
+      </form>
+      <div class="auth-footer">
+        ¿Aún no tienes cuenta? <button type="button" class="auth-link" onclick="setAuthTab('register')">Crear cuenta gratis</button>
+      </div>`;
+  } else if (tab === 'register') {
+    titleEl.innerHTML = 'Crea tu <em>cuenta</em>';
+    subEl.textContent = 'Únete a Ecos del Interior y comparte tus reflexiones con la comunidad.';
+    contentEl.innerHTML = `
+      <form onsubmit="event.preventDefault();submitRegister()">
+        <div class="field">
+          <label for="regName">Nombre visible o seudónimo</label>
+          <input class="input" type="text" id="regName" autocomplete="name" placeholder="Ej. Aurelio, Lucía, Tatakae…" minlength="2" maxlength="30" required>
+        </div>
+        <div class="field">
+          <label for="regEmail">Correo electrónico</label>
+          <input class="input" type="email" id="regEmail" autocomplete="email" placeholder="tu@correo.com" required>
+        </div>
+        <div class="field">
+          <label for="regPass">Contraseña</label>
+          <div class="pass-wrap">
+            <input class="input" type="password" id="regPass" autocomplete="new-password" placeholder="Mínimo 8 caracteres" minlength="8" oninput="updateStrengthUI(this.value, 'reg')" required>
+            <button type="button" class="pass-toggle" onclick="togglePasswordVis('regPass', this)" aria-label="Mostrar contraseña">👁</button>
+          </div>
+          <div class="strength-meter">
+            <div class="strength-bars">
+              <div class="strength-bar" id="regBar1"></div>
+              <div class="strength-bar" id="regBar2"></div>
+              <div class="strength-bar" id="regBar3"></div>
+              <div class="strength-bar" id="regBar4"></div>
+            </div>
+            <div class="strength-label"><span id="regStrengthText">Mín. 8 caracteres con letras y números</span></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="regPass2">Confirmar contraseña</label>
+          <div class="pass-wrap">
+            <input class="input" type="password" id="regPass2" autocomplete="new-password" placeholder="Repite tu contraseña" minlength="8" required>
+            <button type="button" class="pass-toggle" onclick="togglePasswordVis('regPass2', this)" aria-label="Mostrar contraseña">👁</button>
+          </div>
+        </div>
+        <label class="auth-check">
+          <input type="checkbox" id="regSummary" checked>
+          <span>Quiero recibir el Resumen Mensual con los ecos más resonantes</span>
+        </label>
+        <button type="submit" class="btn-primary auth-submit" id="authSubmitBtn">Crear cuenta</button>
+      </form>
+      <div class="auth-footer">
+        ¿Ya tienes cuenta? <button type="button" class="auth-link" onclick="setAuthTab('login')">Iniciar sesión</button>
+      </div>`;
+  } else if (tab === 'admin') {
+    titleEl.innerHTML = 'Acceso <em>Administrador</em>';
+    subEl.textContent = 'Panel de moderación, anuncios oficiales y gestión de la comunidad.';
+    contentEl.innerHTML = `
+      <form onsubmit="event.preventDefault();submitAdminLogin()">
+        <div class="field">
+          <label for="adminPass">Contraseña maestra</label>
+          <div class="pass-wrap">
+            <input class="input" type="password" id="adminPass" autocomplete="current-password" placeholder="Introduce tu clave maestra" required>
+            <button type="button" class="pass-toggle" onclick="togglePasswordVis('adminPass', this)" aria-label="Mostrar contraseña">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary auth-submit" id="authSubmitBtn">Entrar como Administrador</button>
+      </form>
+      <div class="auth-footer">
+        ¿Buscas tu cuenta de escritor? <button type="button" class="auth-link" onclick="setAuthTab('login')">Volver a Iniciar sesión</button>
+      </div>`;
+  } else if (tab === 'forgot') {
+    titleEl.innerHTML = 'Recuperar <em>contraseña</em>';
+    subEl.textContent = 'Te enviaremos un enlace seguro a tu correo para crear una nueva contraseña.';
+    contentEl.innerHTML = `
+      <form onsubmit="event.preventDefault();submitForgotPassword()">
+        <div class="field">
+          <label for="forgotEmail">Correo electrónico</label>
+          <input class="input" type="email" id="forgotEmail" autocomplete="email" placeholder="tu@correo.com" required>
+        </div>
+        <button type="submit" class="btn-primary auth-submit" id="authSubmitBtn">Enviar enlace de recuperación</button>
+      </form>
+      <div class="auth-footer">
+        <button type="button" class="auth-link" onclick="setAuthTab('login')">← Volver a Iniciar sesión</button>
+      </div>`;
+  } else if (tab === 'reset') {
+    titleEl.innerHTML = 'Nueva <em>contraseña</em>';
+    subEl.textContent = 'Elige una contraseña segura para proteger tu cuenta de autor.';
+    contentEl.innerHTML = `
+      <form onsubmit="event.preventDefault();submitNewPassword()">
+        <div class="field">
+          <label for="newPass1">Nueva contraseña</label>
+          <div class="pass-wrap">
+            <input class="input" type="password" id="newPass1" autocomplete="new-password" placeholder="Mínimo 8 caracteres" minlength="8" oninput="updateStrengthUI(this.value, 'rst')" required>
+            <button type="button" class="pass-toggle" onclick="togglePasswordVis('newPass1', this)" aria-label="Mostrar contraseña">👁</button>
+          </div>
+          <div class="strength-meter">
+            <div class="strength-bars">
+              <div class="strength-bar" id="rstBar1"></div>
+              <div class="strength-bar" id="rstBar2"></div>
+              <div class="strength-bar" id="rstBar3"></div>
+              <div class="strength-bar" id="rstBar4"></div>
+            </div>
+            <div class="strength-label"><span id="rstStrengthText">Mín. 8 caracteres con letras y números</span></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="newPass2">Confirmar nueva contraseña</label>
+          <div class="pass-wrap">
+            <input class="input" type="password" id="newPass2" autocomplete="new-password" placeholder="Repite tu contraseña" minlength="8" required>
+            <button type="button" class="pass-toggle" onclick="togglePasswordVis('newPass2', this)" aria-label="Mostrar contraseña">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary auth-submit" id="authSubmitBtn">Guardar nueva contraseña</button>
+      </form>`;
+  }
+}
+
+async function resendConfirmationEmail(email) {
+  if (!supabaseClient || !email) return;
+  try {
+    const { error } = await supabaseClient.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: window.location.origin }
+    });
+    if (error) showAuthAlert('error', escapeHtml(traducirErrorAuth(error.message)));
+    else showAuthAlert('success', `Hemos reenviado el correo de verificación a <b>${escapeHtml(email)}</b>. Revisa tu bandeja de entrada y spam.`);
+  } catch (e) {
+    showAuthAlert('error', 'No se pudo reenviar el correo en este momento.');
+  }
+}
+
+async function submitLogin() {
+  if (!supabaseClient) { showAuthAlert('error', 'Servicio de autenticación no disponible.'); return; }
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const password = document.getElementById('loginPass').value;
+  const btn = document.getElementById('authSubmitBtn');
+  showAuthAlert('', '');
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showAuthAlert('error', 'Introduce un correo electrónico válido.');
+    return;
+  }
+  if (!password) {
+    showAuthAlert('error', 'Introduce tu contraseña.');
     return;
   }
 
-  if (state.roleModalMode === 'writer') {
-    if (!supabaseClient) { err.textContent = 'Supabase no disponible'; return; }
-    const email = document.getElementById('writerEmail').value.trim();
-    const pass = document.getElementById('writerPass').value;
-    if (!email.includes('@') || pass.length < 6) { err.textContent = 'Correo válido y mínimo 6 caracteres'; return; }
-    btn.disabled = true; btn.textContent = 'Procesando…';
-    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
+  btn.disabled = true; btn.textContent = 'Iniciando sesión…';
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
     if (error) {
-      const { error: upErr } = await supabaseClient.auth.signUp({ email, password: pass, options: { data: { display_name: email.split('@')[0] } } });
-      btn.disabled = false; btn.textContent = 'Entrar';
-      err.textContent = upErr ? upErr.message : '✓ Cuenta creada. Revisa tu correo para confirmar.';
+      const msgLower = String(error.message || '').toLowerCase();
+      if (msgLower.includes('email not confirmed')) {
+        lastPendingConfirmEmail = email;
+        showAuthAlert('info', `${escapeHtml(traducirErrorAuth(error.message))}<div style="margin-top:.55rem"><button type="button" class="auth-link" onclick="resendConfirmationEmail(lastPendingConfirmEmail)">Reenviar correo de confirmación →</button></div>`);
+      } else {
+        showAuthAlert('error', escapeHtml(traducirErrorAuth(error.message)));
+      }
       return;
     }
+    localStorage.removeItem('ecos_admin_session');
     state.user = data.user;
     state.role = 'writer';
     state.writer = data.user.user_metadata?.display_name || email.split('@')[0];
-    btn.disabled = false; btn.textContent = 'Entrar';
-    closeRoleModal();
+    closeAuthModal();
     refreshAuthUI();
-    showToast(`Bienvenido, ${state.writer} ✍️`);
+    showToast(`Bienvenido de vuelta, ${state.writer} ✍️`);
+  } catch (e) {
+    showAuthAlert('error', 'Error de conexión. Intenta nuevamente.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Iniciar sesión'; }
+  }
+}
+
+async function submitRegister() {
+  if (!supabaseClient) { showAuthAlert('error', 'Servicio de autenticación no disponible.'); return; }
+  const displayName = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const password = document.getElementById('regPass').value;
+  const password2 = document.getElementById('regPass2').value;
+  const receiveSummary = Boolean(document.getElementById('regSummary')?.checked);
+  const btn = document.getElementById('authSubmitBtn');
+  showAuthAlert('', '');
+
+  if (displayName.length < 2) {
+    showAuthAlert('error', 'Tu nombre visible debe tener al menos 2 caracteres.');
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showAuthAlert('error', 'Introduce un correo electrónico válido.');
+    return;
+  }
+  if (password.length < 8) {
+    showAuthAlert('error', 'La contraseña debe tener al menos 8 caracteres.');
+    return;
+  }
+  if (password !== password2) {
+    showAuthAlert('error', 'Las contraseñas no coinciden. Verifícalas e intenta de nuevo.');
+    return;
+  }
+
+  btn.disabled = true; btn.textContent = 'Creando tu cuenta…';
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: window.location.origin,
+        data: { display_name: displayName, receive_monthly_summary: receiveSummary }
+      }
+    });
+
+    if (error) {
+      showAuthAlert('error', escapeHtml(traducirErrorAuth(error.message)));
+      return;
+    }
+
+    if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      showAuthAlert('info', `Ya existe una cuenta con <b>${escapeHtml(email)}</b>. <button type="button" class="auth-link" onclick="setAuthTab('login')">Iniciar sesión →</button>`);
+      return;
+    }
+
+    if (data?.session && data?.user) {
+      localStorage.removeItem('ecos_admin_session');
+      state.user = data.user;
+      state.role = 'writer';
+      state.writer = displayName;
+      await syncWriterProfile(data.user, { displayName, receiveSummary });
+      closeAuthModal();
+      refreshAuthUI();
+      showToast(`¡Cuenta creada! Bienvenido, ${displayName} ✦`);
+      return;
+    }
+
+    lastPendingConfirmEmail = email;
+    document.getElementById('authTabs').style.display = 'none';
+    document.getElementById('authModalTitle').innerHTML = 'Confirma tu <em>correo</em>';
+    document.getElementById('authModalSub').textContent = 'Un último paso para activar tu cuenta de autor.';
+    document.getElementById('authContent').innerHTML = `
+      <div class="auth-success-card">
+        <div class="auth-success-icon">✉️</div>
+        <h3>¡Te damos la bienvenida, ${escapeHtml(displayName)}!</h3>
+        <p>Enviamos un enlace de confirmación a <b>${escapeHtml(email)}</b>. Ábrelo para activar tu cuenta y comenzar a publicar tus ecos.</p>
+        <div style="display:flex;flex-direction:column;gap:.6rem">
+          <button type="button" class="btn-primary auth-submit" onclick="setAuthTab('login')">Ir a Iniciar sesión</button>
+          <button type="button" class="btn-ghost" onclick="resendConfirmationEmail(lastPendingConfirmEmail)">Reenviar correo de confirmación</button>
+        </div>
+      </div>`;
+  } catch (e) {
+    showAuthAlert('error', 'Error de conexión al crear la cuenta.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Crear cuenta'; }
+  }
+}
+
+async function submitAdminLogin() {
+  const pass = document.getElementById('adminPass').value;
+  const btn = document.getElementById('authSubmitBtn');
+  showAuthAlert('', '');
+  if (!pass) { showAuthAlert('error', 'Escribe la contraseña maestra.'); return; }
+
+  btn.disabled = true; btn.textContent = 'Verificando…';
+  try {
+    const resp = await fetch('/api/verificar-admin', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pass })
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (data.valid) {
+      localStorage.setItem('ecos_admin_session', JSON.stringify({ token: data.token, expira: data.expira }));
+      state.user = { id: 'admin', email: 'admin@local' };
+      state.role = 'admin';
+      state.writer = 'Administrador';
+      closeAuthModal();
+      refreshAuthUI();
+      showToast('Sesión de administrador iniciada 👑');
+      if (state.dbIsEmpty) await seedDatabaseIfEmpty();
+    } else {
+      const extra = typeof data.intentosRestantes === 'number'
+        ? ` (Intentos restantes: ${data.intentosRestantes})`
+        : '';
+      showAuthAlert('error', escapeHtml((data.error || 'Contraseña incorrecta') + extra));
+    }
+  } catch (e) {
+    showAuthAlert('error', 'Error de conexión con el servidor.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Entrar como Administrador'; }
+  }
+}
+
+async function submitForgotPassword() {
+  if (!supabaseClient) { showAuthAlert('error', 'Servicio no disponible.'); return; }
+  const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
+  const btn = document.getElementById('authSubmitBtn');
+  showAuthAlert('', '');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showAuthAlert('error', 'Introduce un correo electrónico válido.');
+    return;
+  }
+  btn.disabled = true; btn.textContent = 'Enviando enlace…';
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin
+    });
+    if (error) {
+      showAuthAlert('error', escapeHtml(traducirErrorAuth(error.message)));
+      return;
+    }
+    showAuthAlert('success', `Si existe una cuenta asociada a <b>${escapeHtml(email)}</b>, recibirás un correo con el enlace para restablecer tu contraseña.`);
+  } catch (e) {
+    showAuthAlert('error', 'No se pudo enviar el enlace de recuperación.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Enviar enlace de recuperación'; }
+  }
+}
+
+async function submitNewPassword() {
+  if (!supabaseClient) return;
+  const p1 = document.getElementById('newPass1').value;
+  const p2 = document.getElementById('newPass2').value;
+  const btn = document.getElementById('authSubmitBtn');
+  showAuthAlert('', '');
+  if (p1.length < 8) { showAuthAlert('error', 'La contraseña debe tener al menos 8 caracteres.'); return; }
+  if (p1 !== p2) { showAuthAlert('error', 'Las contraseñas no coinciden.'); return; }
+  btn.disabled = true; btn.textContent = 'Actualizando…';
+  try {
+    const { error } = await supabaseClient.auth.updateUser({ password: p1 });
+    if (error) { showAuthAlert('error', escapeHtml(traducirErrorAuth(error.message))); return; }
+    closeAuthModal();
+    showToast('Contraseña actualizada correctamente ✓');
+  } catch (e) {
+    showAuthAlert('error', 'No se pudo actualizar la contraseña.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Guardar nueva contraseña'; }
+  }
+}
+
+function onRoleBadgeClick() {
+  if (state.role === 'writer') openAccountModal();
+  else if (state.role === 'visitor') openAuthModal('login');
+}
+
+function openAccountModal() {
+  if (state.role !== 'writer' || !state.user) return;
+  showAccountAlert('', '');
+  const name = state.writer || state.user.user_metadata?.display_name || 'Escritor';
+  const email = state.user.email || '';
+  const misEcos = state.posts.filter(p => p.author_id === state.user.id);
+  const totalLikes = misEcos.reduce((s, p) => s + (p.likes || 0), 0);
+  const totalViews = misEcos.reduce((s, p) => s + (p.views || 0), 0);
+
+  document.getElementById('accountAvatar').textContent = (name[0] || 'E').toUpperCase();
+  document.getElementById('accountEmail').textContent = email;
+  document.getElementById('accDisplayName').value = name;
+  document.getElementById('accMonthlySummary').checked = Boolean(state.user.user_metadata?.receive_monthly_summary);
+  document.getElementById('accountStats').innerHTML = `
+    <div class="account-stat"><b>${misEcos.length}</b><span>Ecos publicados</span></div>
+    <div class="account-stat"><b>${totalLikes}</b><span>Me gusta</span></div>
+    <div class="account-stat"><b>${totalViews}</b><span>Lecturas</span></div>`;
+  document.getElementById('accountOverlay').classList.add('show');
+}
+function closeAccountModal() { document.getElementById('accountOverlay').classList.remove('show'); }
+
+async function saveAccountSettings() {
+  if (!supabaseClient || !state.user) return;
+  const displayName = document.getElementById('accDisplayName').value.trim();
+  const receiveSummary = Boolean(document.getElementById('accMonthlySummary').checked);
+  const btn = document.getElementById('accSaveBtn');
+  showAccountAlert('', '');
+  if (displayName.length < 2) {
+    showAccountAlert('error', 'El nombre visible debe tener al menos 2 caracteres.');
+    return;
+  }
+  btn.disabled = true; btn.textContent = 'Guardando…';
+  try {
+    const { data, error } = await supabaseClient.auth.updateUser({
+      data: { display_name: displayName, receive_monthly_summary: receiveSummary }
+    });
+    if (error) { showAccountAlert('error', traducirErrorAuth(error.message)); return; }
+    if (data?.user) state.user = data.user;
+    state.writer = displayName;
+    await syncWriterProfile(state.user, { displayName, receiveSummary });
+    refreshAuthUI();
+    document.getElementById('accountAvatar').textContent = displayName[0].toUpperCase();
+    showAccountAlert('success', 'Perfil actualizado correctamente.');
+    showToast('Cuenta actualizada ✓');
+  } catch (e) {
+    showAccountAlert('error', 'No se pudieron guardar los cambios.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Guardar cambios';
+  }
+}
+
+async function sendAccountPasswordReset() {
+  if (!supabaseClient || !state.user?.email) return;
+  showAccountAlert('', '');
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(state.user.email, {
+      redirectTo: window.location.origin
+    });
+    if (error) showAccountAlert('error', traducirErrorAuth(error.message));
+    else showAccountAlert('success', `Enviamos un enlace para cambiar tu contraseña a ${state.user.email}.`);
+  } catch (e) {
+    showAccountAlert('error', 'No se pudo enviar el enlace.');
   }
 }
 
 function refreshAuthUI() {
   const badge = document.getElementById('roleBadge');
-  badge.className = 'role-badge ' + (state.role === 'admin' ? 'admin' : state.role === 'writer' ? 'writer' : '');
+  badge.className = 'role-badge ' + (state.role === 'admin' ? 'admin' : state.role === 'writer' ? 'writer clickable' : 'clickable');
   badge.textContent = state.role === 'admin' ? '👑 Administrador' : state.role === 'writer' ? `✍️ ${state.writer}` : '👁 Visitante';
+  badge.title = state.role === 'writer' ? 'Gestionar tu cuenta' : state.role === 'visitor' ? 'Iniciar sesión' : 'Sesión de administrador';
   const logged = state.role !== 'visitor';
   document.getElementById('btnWrite').style.display = logged ? '' : 'none';
   document.getElementById('btnAuth').style.display = logged ? 'none' : '';
+  const btnReg = document.getElementById('btnRegister');
+  if (btnReg) btnReg.style.display = logged ? 'none' : '';
   document.getElementById('btnLogout').style.display = logged ? '' : 'none';
   renderPosts();
   renderAforismos();
@@ -1533,13 +2056,44 @@ function showToast(msg) {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeReader(); closeComposer(); closeConfirm(); closeRoleModal(); closeAuthChoice(); }
+  if (e.key === 'Escape') { closeReader(); closeComposer(); closeConfirm(); closeAuthModal(); closeAccountModal(); }
 });
 
 (async function init() {
   initTheme();
   document.getElementById('year').textContent = new Date().getFullYear();
   createParticles();
+
+  if (supabaseClient && supabaseClient.auth && typeof supabaseClient.auth.onAuthStateChange === 'function') {
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        if (session?.user) {
+          state.user = session.user;
+          state.role = 'writer';
+          state.writer = session.user.user_metadata?.display_name || session.user.email?.split('@')[0] || 'Escritor';
+          refreshAuthUI();
+        }
+        openAuthModal('reset');
+        return;
+      }
+      if (event === 'SIGNED_IN' && session?.user && !getAdminToken()) {
+        state.user = session.user;
+        state.role = 'writer';
+        state.writer = session.user.user_metadata?.display_name || session.user.email?.split('@')[0] || 'Escritor';
+        syncWriterProfile(session.user, {
+          displayName: state.writer,
+          receiveSummary: Boolean(session.user.user_metadata?.receive_monthly_summary)
+        });
+        refreshAuthUI();
+      } else if (event === 'SIGNED_OUT' && !getAdminToken()) {
+        state.user = null;
+        state.role = 'visitor';
+        state.writer = null;
+        refreshAuthUI();
+      }
+    });
+  }
+
   if (getAdminToken()) {
     state.user = { id: 'admin' }; state.role = 'admin'; state.writer = 'Administrador';
     refreshAuthUI();
@@ -1554,9 +2108,13 @@ document.addEventListener('keydown', e => {
       }
     } catch (e) {}
   }
+
   await loadAllData();
   if (state.role === 'admin' && state.dbIsEmpty) await seedDatabaseIfEmpty();
-  if (window.location.hash.length > 1) openReader(decodeURIComponent(window.location.hash.slice(1)));
+  const rawHash = window.location.hash.slice(1);
+  if (rawHash && !rawHash.includes('access_token=') && !rawHash.includes('type=')) {
+    openReader(decodeURIComponent(rawHash));
+  }
 })();
 </script>
 <script src="/features.js"></script>
