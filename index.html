@@ -601,6 +601,7 @@ window.EcosApp = {
   getCurrentPost: () => state.posts.find(p => p.id === state.currentPostId) || null,
   getAdminToken,
   adminAction,
+  openAuthModal: tab => openAuthModal(tab),
   openReader: id => openReader(id),
   showToast: msg => showToast(msg),
   estimateReadingTime,
@@ -742,12 +743,42 @@ async function syncWriterProfile(user, { displayName, receiveSummary } = {}) {
   } catch (e) {}
 }
 
+let authModalScrollY = 0;
+function lockAuthBackgroundScroll() {
+  if (document.body.dataset.authScrollLocked === '1') return;
+  authModalScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+  document.body.dataset.authScrollLocked = '1';
+  document.documentElement.style.overflow = 'hidden';
+  document.body.style.overflow = 'hidden';
+  document.body.style.position = 'fixed';
+  document.body.style.top = `-${authModalScrollY}px`;
+  document.body.style.left = '0';
+  document.body.style.right = '0';
+  document.body.style.width = '100%';
+  document.body.style.touchAction = 'none';
+}
+function unlockAuthBackgroundScroll() {
+  if (document.body.dataset.authScrollLocked !== '1') return;
+  delete document.body.dataset.authScrollLocked;
+  document.documentElement.style.overflow = '';
+  document.body.style.overflow = '';
+  document.body.style.position = '';
+  document.body.style.top = '';
+  document.body.style.left = '';
+  document.body.style.right = '';
+  document.body.style.width = '';
+  document.body.style.touchAction = '';
+  window.scrollTo(0, authModalScrollY);
+}
+
 function openAuthModal(tab = 'login') {
   setAuthTab(tab);
+  lockAuthBackgroundScroll();
   document.getElementById('authOverlay').classList.add('show');
 }
 function closeAuthModal() {
   document.getElementById('authOverlay').classList.remove('show');
+  unlockAuthBackgroundScroll();
   showAuthAlert('', '');
 }
 function openAuthChoice() { openAuthModal('login'); }
@@ -1003,7 +1034,7 @@ async function submitRegister() {
     }
 
     if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-      showAuthAlert('info', `Ya existe una cuenta con <b>${escapeHtml(email)}</b>. <button type="button" class="auth-link" onclick="setAuthTab('login')">Iniciar sesión →</button>`);
+      showAuthAlert('info', `Ya existe una cuenta con <b>${escapeHtml(email)}</b>. <button type="button" class="auth-link" onclick="setAuthTab('login')">Iniciar sesión →</button> · <button type="button" class="auth-link" onclick="setAuthTab('forgot')">¿Olvidaste tu contraseña?</button>`);
       return;
     }
 

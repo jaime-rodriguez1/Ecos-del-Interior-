@@ -253,10 +253,7 @@
         montarExtrasLector(post);
       }},
       { id: 'btnPng', text: '🖼 Tarjeta', fn: descargarTarjeta },
-      { id: 'btnInf', text: '🧭 Influencias', fn: () => llamarIA('influencias', post) },
-      { id: 'btnSoc', text: '🏛 Socrático', fn: () => llamarIA('socratico', post) },
       { id: 'btnJun', text: '🌒 Junguiano', fn: () => llamarIA('junguiano', post) },
-      { id: 'btnDeb', text: '🗣 Debates', fn: () => llamarIA('debates', post, 'aiResultBox', { extra: 'eco_en_contexto' }) },
       { id: 'btnCon', text: '⚡ Tensiones', fn: () => llamarIA('contradicciones', post) },
       { id: 'btnTrd', text: '🌐 Traducir', fn: () => llamarIA('traduccion', post) }
     ];
@@ -471,7 +468,48 @@
     }
   }
 
+  function esUsuarioConIA() {
+    const role = App.getRole();
+    return role === 'admin' || role === 'writer';
+  }
+
+  async function obtenerTokenIA() {
+    const role = App.getRole();
+    if (role === 'admin') {
+      return App.getAdminToken() || '';
+    }
+    if (role === 'writer' && App.supabase?.auth?.getSession) {
+      try {
+        const { data } = await App.supabase.auth.getSession();
+        return data?.session?.access_token || '';
+      } catch {}
+    }
+    return '';
+  }
+
+  function mostrarAvisoAccesoIA(titulo = 'Consultas a la IA') {
+    abrirModalExt(`
+      <h2>Acceso <em>restringido</em></h2>
+      <p class="sub">${App.escapeHtml(titulo)} está disponible únicamente para <b>escritores registrados</b> o el <b>administrador</b>.</p>
+      <p style="font-size:.9rem;color:var(--text-dim);line-height:1.65;margin-bottom:1.2rem">Inicia sesión con tu cuenta de escritor o crea una cuenta gratuita para consultar a la inteligencia artificial de Ecos del Interior.</p>
+      <div class="composer-actions">
+        <button type="button" class="btn-primary" id="btnIaGoAuth">Iniciar sesión / Crear cuenta</button>
+        <button type="button" class="btn-ghost" onclick="window._closeExt()">Entendido</button>
+      </div>`);
+    const goAuth = document.getElementById('btnIaGoAuth');
+    if (goAuth) {
+      goAuth.onclick = () => {
+        cerrarModalExt();
+        if (typeof App.openAuthModal === 'function') App.openAuthModal('login');
+      };
+    }
+  }
+
   async function llamarIA(modo, post, targetId = 'aiResultBox', opts = {}) {
+    if (!esUsuarioConIA()) {
+      mostrarAvisoAccesoIA(TITULOS_IA[modo] || 'Consultas a la IA');
+      return;
+    }
     unlock('ia');
     const box = document.getElementById(targetId);
     if (!box) return;
@@ -479,6 +517,11 @@
     box.style.display = 'block';
     box.innerHTML = construirCargadorIA(modo);
     try {
+      const token = await obtenerTokenIA();
+      if (!token) {
+        renderResultadoIA(box, `✦ ${App.escapeHtml(tituloModo)} · Aviso`, 'Tu sesión ha expirado. Inicia sesión nuevamente como escritor o administrador para consultar a la IA.');
+        return;
+      }
       const todosLosEcos = App.getPosts();
       const ecosPayload = opts.omitirEcosContexto ? [] : todosLosEcos.slice(0, 30).map(p => ({
         titulo: p.title,
@@ -488,7 +531,11 @@
         comentarios: (p.comments || []).slice(-3).map(c => `${c.author || 'Lector'}: ${String(c.text || '').slice(0, 90)}`)
       }));
       const resp = await fetch('/api/ai-features', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
         body: JSON.stringify({
           mode: modo,
           modo,
@@ -525,6 +572,10 @@
 
   /* Modal genérico para herramientas de IA desde la barra superior */
   function abrirHerramientaIA({ tituloHtml, subtitulo, modo, btnTexto, permitirTodos = false }) {
+    if (!esUsuarioConIA()) {
+      mostrarAvisoAccesoIA(TITULOS_IA[modo] || 'Consultas a la IA');
+      return;
+    }
     const posts = App.getPosts();
     abrirModalExt(`
       <h2>${tituloHtml}</h2>
@@ -566,6 +617,10 @@
   }
 
   function abrirDebates() {
+    if (!esUsuarioConIA()) {
+      mostrarAvisoAccesoIA(TITULOS_IA.debates);
+      return;
+    }
     const posts = App.getPosts();
     const totalComentarios = posts.reduce((acc, p) => acc + (p.comments?.length || 0), 0);
     const totalAutores = new Set(posts.map(p => p.author || 'Anónimo')).size;
@@ -689,6 +744,10 @@
   }
 
   function abrirOraculo() {
+    if (!esUsuarioConIA()) {
+      mostrarAvisoAccesoIA(TITULOS_IA.oraculo);
+      return;
+    }
     abrirModalExt(`
       <h2>Oráculo <em>Filosófico</em></h2>
       <p class="sub">Formula una pregunta existencial y la IA responderá desde los ecos publicados.</p>
@@ -724,6 +783,10 @@
 
   function abrirResumen() {
     const isAdmin = App.getRole() === 'admin';
+    if (!isAdmin) {
+      App.showToast('La sección de resumen es exclusiva para el administrador.');
+      return;
+    }
     abrirModalExt(`
       <h2>Resumen <em>Mensual</em></h2>
       <p class="sub">Síntesis de actividad y aforismo destacado del mes.</p>
@@ -842,6 +905,118 @@
     };
   }
 
+  /* Sonido ambiental suave tipo lluvia (Web Audio API, activo en toda la página) */
+  let rainCtx = null;
+  let rainMaster = null;
+  let rainNodes = [];
+  let rainPlaying = false;
+
+  function actualizarBtnLluvia() {
+    const btn = document.getElementById('btnLluvia');
+    if (!btn) return;
+    btn.classList.toggle('active', rainPlaying);
+    btn.textContent = rainPlaying ? '🌧 Lluvia · On' : '🌧 Lluvia';
+    btn.title = rainPlaying ? 'Silenciar sonido ambiental de lluvia' : 'Activar sonido ambiental suave de lluvia';
+  }
+
+  function iniciarLluvia() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) {
+      App.showToast('Tu navegador no soporta audio ambiental.');
+      return;
+    }
+    if (!rainCtx) rainCtx = new AudioCtx();
+    if (rainCtx.state === 'suspended') rainCtx.resume();
+
+    // Buffer de ruido rosa/marrón suave de 6 segundos en bucle continuo
+    const sampleRate = rainCtx.sampleRate;
+    const length = sampleRate * 6;
+    const buffer = rainCtx.createBuffer(2, length, sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buffer.getChannelData(ch);
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
+        b6 = white * 0.115926;
+        data[i] = pink;
+      }
+      // Crossfade suave en los bordes para bucle sin saltos
+      const fadeSamples = Math.floor(sampleRate * 0.3);
+      for (let i = 0; i < fadeSamples; i++) {
+        const t = i / fadeSamples;
+        data[i] = data[i] * t + data[length - fadeSamples + i] * (1 - t);
+      }
+    }
+
+    const src = rainCtx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+
+    const hp = rainCtx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 130;
+
+    const lp = rainCtx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 980;
+    lp.Q.value = 0.5;
+
+    // Modulación muy lenta y orgánica como lluvia suave cayendo
+    const lfo = rainCtx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.value = 0.07;
+    const lfoGain = rainCtx.createGain();
+    lfoGain.gain.value = 180;
+    lfo.connect(lfoGain);
+    lfoGain.connect(lp.frequency);
+
+    rainMaster = rainCtx.createGain();
+    rainMaster.gain.setValueAtTime(0.0001, rainCtx.currentTime);
+    rainMaster.gain.exponentialRampToValueAtTime(0.11, rainCtx.currentTime + 1.2);
+
+    src.connect(hp);
+    hp.connect(lp);
+    lp.connect(rainMaster);
+    rainMaster.connect(rainCtx.destination);
+
+    src.start();
+    lfo.start();
+    rainNodes = [src, lfo];
+    rainPlaying = true;
+    actualizarBtnLluvia();
+    App.showToast('🌧 Sonido ambiental activado');
+  }
+
+  function detenerLluvia() {
+    rainPlaying = false;
+    actualizarBtnLluvia();
+    if (rainCtx && rainMaster) {
+      const now = rainCtx.currentTime;
+      try {
+        rainMaster.gain.cancelScheduledValues(now);
+        rainMaster.gain.setValueAtTime(Math.max(rainMaster.gain.value, 0.0001), now);
+        rainMaster.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+      } catch {}
+      const nodesToStop = rainNodes.slice();
+      rainNodes = [];
+      setTimeout(() => {
+        nodesToStop.forEach(n => { try { n.stop(); } catch {} });
+      }, 550);
+    }
+  }
+
+  function toggleLluvia() {
+    if (rainPlaying) detenerLluvia();
+    else iniciarLluvia();
+  }
+
   function montarNav() {
     const nav = document.getElementById('mainNav');
     const themeBtn = document.getElementById('themeToggle');
@@ -855,7 +1030,7 @@
       { id: 'btnMenciones', text: '🔖 Menciones', fn: abrirMenciones },
       { id: 'btnBiblioteca', text: '📚 Biblioteca', fn: abrirBiblioteca },
       { id: 'btnRanking', text: '🏆 Ranking', fn: abrirRanking },
-      { id: 'btnResumen', text: '📨 Resumen', fn: abrirResumen }
+      { id: 'btnLluvia', text: '🌧 Lluvia', fn: toggleLluvia }
     ].forEach(b => {
       if (!document.getElementById(b.id)) {
         const el = document.createElement('button');
@@ -863,7 +1038,15 @@
         nav.insertBefore(el, themeBtn);
       }
     });
+    actualizarBtnLluvia();
     const isAdmin = App.getRole() === 'admin';
+    let resBtn = document.getElementById('btnResumen');
+    if (isAdmin && !resBtn) {
+      resBtn = document.createElement('button');
+      resBtn.id = 'btnResumen'; resBtn.className = 'view-btn'; resBtn.textContent = '📨 Resumen'; resBtn.onclick = abrirResumen;
+      nav.insertBefore(resBtn, themeBtn);
+    } else if (!isAdmin && resBtn) resBtn.remove();
+
     let anBtn = document.getElementById('btnAnunciar');
     if (isAdmin && !anBtn) {
       anBtn = document.createElement('button');

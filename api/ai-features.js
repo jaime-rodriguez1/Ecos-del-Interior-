@@ -1,4 +1,24 @@
-import { configurarCORS, validarOrigen } from './_auth.js';
+import { createClient } from '@supabase/supabase-js';
+import { configurarCORS, validarOrigen, verificarTokenAdmin } from './_auth.js';
+
+async function verificarAccesoIA(authHeader) {
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return false;
+  if (verificarTokenAdmin(authHeader)) return true;
+
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !serviceKey) return false;
+
+  try {
+    const token = authHeader.slice(7).trim();
+    if (!token) return false;
+    const adminDb = createClient(supabaseUrl, serviceKey);
+    const { data, error } = await adminDb.auth.getUser(token);
+    return !error && Boolean(data?.user?.id);
+  } catch {
+    return false;
+  }
+}
 
 function formatearEcosContexto(ecos, limiteChars = 8000) {
   if (!Array.isArray(ecos) || ecos.length === 0) return '';
@@ -26,6 +46,13 @@ export default async function handler(request, response) {
   }
   if (!validarOrigen(request)) {
     return response.status(403).json({ error: 'Origen no autorizado' });
+  }
+
+  const autorizado = await verificarAccesoIA(request.headers.authorization || '');
+  if (!autorizado) {
+    return response.status(401).json({
+      error: 'Las consultas a la IA están disponibles únicamente para escritores registrados o administradores.'
+    });
   }
 
   const body = request.body || {};
