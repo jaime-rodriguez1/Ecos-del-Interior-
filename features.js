@@ -1,5 +1,5 @@
  /* ============================================
-   ECOS DEL INTERIOR — FEATURES BLINDADAS (QA)
+   ECOS DEL INTERIOR — FEATURES UNIFICADAS (NAV + LECTOR)
    ============================================ */
 (function () {
   'use strict';
@@ -220,9 +220,10 @@
         montarExtrasLector(post);
       }},
       { id: 'btnPng', text: '🖼 Tarjeta', fn: descargarTarjeta },
+      { id: 'btnInf', text: '🧭 Influencias', fn: () => llamarIA('influencias', post) },
       { id: 'btnSoc', text: '🏛 Socrático', fn: () => llamarIA('socratico', post) },
       { id: 'btnJun', text: '🌒 Junguiano', fn: () => llamarIA('junguiano', post) },
-      { id: 'btnDeb', text: '🗣 Debate', fn: () => llamarIA('debates', post) },
+      { id: 'btnDeb', text: '🗣 Debates', fn: () => llamarIA('debates', post) },
       { id: 'btnCon', text: '⚡ Tensiones', fn: () => llamarIA('contradicciones', post) },
       { id: 'btnTrd', text: '🌐 Traducir', fn: () => llamarIA('traduccion', post) }
     ];
@@ -256,13 +257,13 @@
     const box = document.getElementById(targetId);
     if (!box) return;
     box.style.display = 'block';
-    box.innerHTML = `<div class="ai-box-header">✦ Procesando análisis filosófico (${App.escapeHtml(modo)})…</div><div class="ai-box-body">Conectando con la mente filosófica…</div>`;
+    box.innerHTML = `<div class="ai-box-header">✦ Procesando análisis filosófico (${App.escapeHtml(modo)})…</div><div class="ai-box-body">Consultando la mente filosófica…</div>`;
     try {
       const resp = await fetch('/api/ai-features', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           modo, titulo: post.title, contenido: post.content,
-          ecos: App.getPosts().slice(0, 10).map(p => ({ titulo: p.title, categoria: p.tag, resumen: p.content.slice(0, 160) }))
+          ecos: App.getPosts().slice(0, 15).map(p => ({ titulo: p.title, categoria: p.tag, resumen: p.content.slice(0, 180) }))
         })
       });
       const data = await resp.json();
@@ -283,6 +284,130 @@
   }
   function cerrarModalExt() { if (extModal) extModal.classList.remove('show'); }
   window._closeExt = cerrarModalExt;
+
+  /* Modal genérico para herramientas de IA desde la barra superior */
+  function abrirHerramientaIA({ tituloHtml, subtitulo, modo, btnTexto, permitirTodos = false }) {
+    const posts = App.getPosts();
+    abrirModalExt(`
+      <h2>${tituloHtml}</h2>
+      <p class="sub">${subtitulo}</p>
+      <div class="field">
+        <label>Elige un eco para analizar</label>
+        <select class="select" id="iaPostSelect">
+          ${permitirTodos ? '<option value="__ALL__">✦ Obra completa (todos los ecos publicados)</option>' : ''}
+          ${posts.map(p => `<option value="${App.escapeHtml(p.id)}">${App.escapeHtml(p.title)}</option>`).join('')}
+        </select>
+      </div>
+      <button class="btn-primary" id="iaRunBtn">${btnTexto}</button>
+      <div class="ai-box" id="iaModalBox" style="display:block">
+        <div class="ai-box-header">✦ Resultado</div>
+        <div class="ai-box-body">Iniciando análisis…</div>
+      </div>`);
+
+    const run = () => {
+      const val = document.getElementById('iaPostSelect').value;
+      if (val === '__ALL__') {
+        const corpus = posts.slice(0, 15).map(p => `• ${p.title} (${p.tag}): ${p.content.slice(0, 260)}`).join('\n\n');
+        llamarIA(modo, { title: 'Obra completa: Ecos del Interior', content: corpus }, 'iaModalBox');
+      } else {
+        const chosen = posts.find(p => p.id === val);
+        if (chosen) llamarIA(modo, chosen, 'iaModalBox');
+      }
+    };
+    document.getElementById('iaRunBtn').onclick = run;
+    run();
+  }
+
+  function abrirSocratico() {
+    abrirHerramientaIA({
+      tituloHtml: 'Diálogo <em>Socrático</em>',
+      subtitulo: 'Cuestionamiento mayéutico y preguntas que desafían los supuestos de cada eco.',
+      modo: 'socratico',
+      btnTexto: '🏛 Generar preguntas socráticas'
+    });
+  }
+
+  function abrirDebates() {
+    abrirHerramientaIA({
+      tituloHtml: '<em>Debates</em> Filosóficos',
+      subtitulo: 'Contrapuntos, tesis opuestas y tensiones dialécticas frente a cada reflexión.',
+      modo: 'debates',
+      btnTexto: '🗣 Abrir debate filosófico'
+    });
+  }
+
+  function abrirTensiones() {
+    abrirHerramientaIA({
+      tituloHtml: '<em>Tensiones</em> y Paradojas',
+      subtitulo: 'Explora las contradicciones internas y puntos de fricción conceptual entre los ecos.',
+      modo: 'contradicciones',
+      btnTexto: '⚡ Detectar tensiones',
+      permitirTodos: true
+    });
+  }
+
+  function abrirInfluencias() {
+    abrirHerramientaIA({
+      tituloHtml: 'Genealogía e <em>Influencias</em> Filosóficas',
+      subtitulo: 'La IA rastrea qué corrientes filosóficas, pensadores y figuras históricas resuenan detrás de los ecos.',
+      modo: 'influencias',
+      btnTexto: '🧭 Analizar influencias',
+      permitirTodos: true
+    });
+  }
+
+  function abrirMenciones() {
+    const posts = App.getPosts();
+    const aforismos = App.getAforismos();
+    const mapaAutores = {};
+    posts.forEach(p => {
+      const a = p.author || 'Anónimo';
+      if (!mapaAutores[a]) mapaAutores[a] = [];
+      mapaAutores[a].push(p);
+    });
+
+    abrirModalExt(`
+      <h2><em>Menciones</em> y Ecos Cruzados</h2>
+      <p class="sub">Autores, citas fundacionales y vínculos entre reflexiones de la comunidad.</p>
+      <div class="field">
+        <input class="input" id="mencionFilter" placeholder="Filtrar menciones por autor, título o palabra clave…">
+      </div>
+      <div id="mencionesBody"></div>`);
+
+    const renderMenciones = (q = '') => {
+      const term = q.trim().toLowerCase();
+      const body = document.getElementById('mencionesBody');
+      if (!body) return;
+
+      const autoresHtml = Object.entries(mapaAutores)
+        .filter(([autor, list]) => !term || autor.toLowerCase().includes(term) || list.some(p => p.title.toLowerCase().includes(term)))
+        .map(([autor, list]) => `
+          <div class="ext-item" style="flex-direction:column;align-items:flex-start">
+            <div><b>✍️ ${App.escapeHtml(autor)}</b> · <span style="font-size:.8rem;color:var(--accent)">${list.length} ecos publicados</span></div>
+            <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem">
+              ${list.map(p => `<button class="chip" onclick="window._closeExt();EcosApp.openReader('${App.escapeHtml(p.id)}')">${App.escapeHtml(p.title.split(':')[0])}</button>`).join('')}
+            </div>
+          </div>`).join('');
+
+      const citasHtml = aforismos
+        .filter(a => !term || a.text.toLowerCase().includes(term) || (a.sourceTitle || '').toLowerCase().includes(term))
+        .slice(-8).reverse()
+        .map(a => `
+          <div class="ext-item" style="flex-direction:column;align-items:flex-start">
+            <div style="font-family:var(--font-serif);font-style:italic">“${App.escapeHtml(a.text)}”</div>
+            <div style="font-size:.76rem;color:var(--text-faint);margin-top:.3rem">✦ Mención en: ${App.escapeHtml(a.sourceTitle || 'Ecos del Interior')}</div>
+          </div>`).join('');
+
+      body.innerHTML = `
+        <h3 style="font-family:var(--font-serif);font-weight:400;margin:.8rem 0 .6rem">Voces y Autores</h3>
+        ${autoresHtml || '<p style="color:var(--text-faint)">Sin coincidencias.</p>'}
+        <h3 style="font-family:var(--font-serif);font-weight:400;margin:1.2rem 0 .6rem">Aforismos y Citas Destacadas</h3>
+        ${citasHtml || '<p style="color:var(--text-faint)">Sin menciones.</p>'}`;
+    };
+
+    renderMenciones();
+    document.getElementById('mencionFilter').oninput = e => renderMenciones(e.target.value);
+  }
 
   function abrirOraculo() {
     abrirModalExt(`
@@ -316,19 +441,6 @@
       <h2>Salón de <em>Resonancia</em></h2>
       <p class="sub">Los ecos más leídos y valorados.</p>
       ${top.map((p, i) => `<div class="ext-item"><div><b>#${i + 1} ${App.escapeHtml(p.title)}</b><div style="font-size:.78rem;color:var(--text-faint)">${App.escapeHtml(p.author)} · ❤ ${p.likes || 0} · 👁 ${p.views || 0}</div></div><button class="btn-ghost" onclick="window._closeExt();EcosApp.openReader('${App.escapeHtml(p.id)}')">Abrir</button></div>`).join('')}`);
-  }
-
-  function abrirRed() {
-    const map = {};
-    App.getPosts().forEach(p => {
-      const a = p.author || 'Anónimo';
-      if (!map[a]) map[a] = { count: 0, tags: new Set() };
-      map[a].count++; map[a].tags.add(p.tag);
-    });
-    abrirModalExt(`
-      <h2>Red de <em>Influencias</em></h2>
-      <p class="sub">Autores y constelaciones temáticas.</p>
-      ${Object.entries(map).map(([k, v]) => `<div class="ext-item"><div><b>✍️ ${App.escapeHtml(k)}</b><div style="font-size:.78rem;color:var(--text-faint)">${v.count} ecos · ${App.escapeHtml([...v.tags].join(', '))}</div></div></div>`).join('')}`);
   }
 
   function abrirResumen() {
@@ -399,9 +511,13 @@
     if (!nav || !themeBtn) return;
     [
       { id: 'btnOraculo', text: '🔮 Oráculo', fn: abrirOraculo },
+      { id: 'btnSocratico', text: '🏛 Socrático', fn: abrirSocratico },
+      { id: 'btnDebates', text: '🗣 Debates', fn: abrirDebates },
+      { id: 'btnTensiones', text: '⚡ Tensiones', fn: abrirTensiones },
+      { id: 'btnInfluencias', text: '🧭 Influencias', fn: abrirInfluencias },
+      { id: 'btnMenciones', text: '🔖 Menciones', fn: abrirMenciones },
       { id: 'btnBiblioteca', text: '📚 Biblioteca', fn: abrirBiblioteca },
       { id: 'btnRanking', text: '🏆 Ranking', fn: abrirRanking },
-      { id: 'btnRed', text: '🕸 Red', fn: abrirRed },
       { id: 'btnResumen', text: '📨 Resumen', fn: abrirResumen }
     ].forEach(b => {
       if (!document.getElementById(b.id)) {
