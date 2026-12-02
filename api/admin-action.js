@@ -158,6 +158,20 @@ export default async function handler(request, response) {
         return response.status(200).json({ ok: true });
       }
 
+      case 'rename_author': {
+        const from = String(payload?.from || '').trim();
+        const to = String(payload?.to || '').trim();
+        if (!from || !to) {
+          return response.status(400).json({ error: 'Faltan nombres de autor' });
+        }
+        const { error } = await adminDb
+          .from('posts')
+          .update({ author_name: to })
+          .ilike('author_name', from);
+        if (error) throw error;
+        return response.status(200).json({ ok: true });
+      }
+
       case 'delete_post': {
         const { error } = await adminDb.from('posts').delete().eq('id', payload.id);
         if (error) throw error;
