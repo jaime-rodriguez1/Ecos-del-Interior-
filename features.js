@@ -909,6 +909,7 @@
   let rainCtx = null;
   let rainMaster = null;
   let rainNodes = [];
+  let rainBuffer = null;
   let rainPlaying = false;
 
   function actualizarBtnLluvia() {
@@ -925,35 +926,43 @@
       App.showToast('Tu navegador no soporta audio ambiental.');
       return;
     }
-    if (!rainCtx) rainCtx = new AudioCtx();
-    if (rainCtx.state === 'suspended') rainCtx.resume();
+    try {
+      if (!rainCtx) rainCtx = new AudioCtx();
+      if (rainCtx.state === 'suspended') rainCtx.resume();
+    } catch (e) {
+      App.showToast('No se pudo activar el audio ambiental.');
+      return;
+    }
 
-    // Buffer de ruido rosa/marrón suave de 6 segundos en bucle continuo
+    // Buffer de ruido rosa suave de 6 segundos en bucle continuo (se genera una sola vez)
     const sampleRate = rainCtx.sampleRate;
-    const length = sampleRate * 6;
-    const buffer = rainCtx.createBuffer(2, length, sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-      const data = buffer.getChannelData(ch);
-      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-      for (let i = 0; i < length; i++) {
-        const white = Math.random() * 2 - 1;
-        b0 = 0.99886 * b0 + white * 0.0555179;
-        b1 = 0.99332 * b1 + white * 0.0750759;
-        b2 = 0.96900 * b2 + white * 0.1538520;
-        b3 = 0.86650 * b3 + white * 0.3104856;
-        b4 = 0.55000 * b4 + white * 0.5329522;
-        b5 = -0.7616 * b5 - white * 0.0168980;
-        const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
-        b6 = white * 0.115926;
-        data[i] = pink;
-      }
-      // Crossfade suave en los bordes para bucle sin saltos
-      const fadeSamples = Math.floor(sampleRate * 0.3);
-      for (let i = 0; i < fadeSamples; i++) {
-        const t = i / fadeSamples;
-        data[i] = data[i] * t + data[length - fadeSamples + i] * (1 - t);
+    if (!rainBuffer || rainBuffer.sampleRate !== sampleRate) {
+      const length = sampleRate * 6;
+      rainBuffer = rainCtx.createBuffer(2, length, sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = rainBuffer.getChannelData(ch);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < length; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
+          b6 = white * 0.115926;
+          data[i] = pink;
+        }
+        // Crossfade suave en los bordes para bucle sin saltos
+        const fadeSamples = Math.floor(sampleRate * 0.3);
+        for (let i = 0; i < fadeSamples; i++) {
+          const t = i / fadeSamples;
+          data[i] = data[i] * t + data[length - fadeSamples + i] * (1 - t);
+        }
       }
     }
+    const buffer = rainBuffer;
 
     const src = rainCtx.createBufferSource();
     src.buffer = buffer;

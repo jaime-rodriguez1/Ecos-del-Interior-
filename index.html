@@ -246,6 +246,11 @@ nav{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
 .confirm-box .actions{display:flex;gap:.6rem;justify-content:center}
 
 footer{border-top:1px solid var(--border);padding:2.5rem 1.5rem;text-align:center;color:var(--text-faint);font-size:.82rem;margin-top:3rem}
+.footer-quote{max-width:560px;margin:1.4rem auto 1.6rem;padding:0 .5rem}
+.footer-quote blockquote{margin:0}
+.footer-quote blockquote p{font-family:var(--font-serif);font-style:italic;font-size:1.2rem;line-height:1.55;color:var(--text-dim);margin:0 0 .55rem}
+.footer-quote figcaption{font-size:.78rem;letter-spacing:.03em;color:var(--accent)}
+.footer-quote cite{font-style:normal;color:var(--text-faint)}
 #mindmapCanvas{touch-action:none;user-select:none;cursor:grab}
 .map-legend{display:flex;justify-content:center;gap:1.5rem;margin-top:1rem;flex-wrap:wrap;font-size:.8rem;color:var(--text-dim)}
 .map-legend span{display:flex;align-items:center;gap:.45rem}
@@ -403,6 +408,12 @@ footer{border-top:1px solid var(--border);padding:2.5rem 1.5rem;text-align:cente
 
 <footer>
   <div class="logo-text">Ecos <span style="color:var(--accent)">del</span> Interior</div>
+  <figure class="footer-quote">
+    <blockquote>
+      <p>«Una vida sin examen no merece ser vivida.»</p>
+    </blockquote>
+    <figcaption>— Sócrates · <cite>Platón, Apología de Sócrates, 38a</cite></figcaption>
+  </figure>
   <p>Un santuario digital para el pensamiento profundo · <span id="year"></span></p>
 </footer>
 </div>
@@ -558,10 +569,11 @@ const state = {
 function emit(name, detail) { window.dispatchEvent(new CustomEvent(name, { detail })); }
 
 function getVisitorId() {
-  let vid = localStorage.getItem('ecos_visitor_id');
+  let vid = null;
+  try { vid = localStorage.getItem('ecos_visitor_id'); } catch (e) {}
   if (!vid || vid.length < 10) {
     vid = 'v-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
-    localStorage.setItem('ecos_visitor_id', vid);
+    try { localStorage.setItem('ecos_visitor_id', vid); } catch (e) {}
   }
   return vid;
 }
@@ -577,12 +589,17 @@ function getAdminToken() {
 async function adminAction(action, payload) {
   const token = getAdminToken();
   if (!token) throw new Error('Sesión de administrador expirada');
-  const resp = await fetch('/api/admin-action', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-    body: JSON.stringify({ action, payload })
-  });
-  const data = await resp.json();
+  let resp;
+  try {
+    resp = await fetch('/api/admin-action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ action, payload })
+    });
+  } catch (e) {
+    throw new Error('Error de conexión con el servidor');
+  }
+  const data = await resp.json().catch(() => ({}));
   if (!resp.ok) throw new Error(data.error || 'Error en acción de administrador');
   return data;
 }
@@ -615,8 +632,9 @@ window.addEventListener('scroll', () => {
 });
 
 function initTheme() {
-  const saved = localStorage.getItem('ecos_theme');
-  if (localStorage.getItem('ecos_theme_manual') === 'true' && saved) {
+  let saved = null, manual = null;
+  try { saved = localStorage.getItem('ecos_theme'); manual = localStorage.getItem('ecos_theme_manual'); } catch (e) {}
+  if (manual === 'true' && saved) {
     document.documentElement.setAttribute('data-theme', saved);
     document.getElementById('themeToggle').textContent = ['light', 'day', 'dawn'].includes(saved) ? '☀️' : '🌙';
   }
@@ -626,8 +644,10 @@ function toggleTheme() {
   const cur = document.documentElement.getAttribute('data-theme') || 'night';
   const next = ['light', 'day', 'dawn'].includes(cur) ? 'night' : 'day';
   document.documentElement.setAttribute('data-theme', next);
-  localStorage.setItem('ecos_theme', next);
-  localStorage.setItem('ecos_theme_manual', 'true');
+  try {
+    localStorage.setItem('ecos_theme', next);
+    localStorage.setItem('ecos_theme_manual', 'true');
+  } catch (e) {}
   document.getElementById('themeToggle').textContent = next === 'night' ? '🌙' : '☀️';
   showToast(next === 'night' ? 'Modo oscuro 🌙' : 'Modo claro ☀️');
 }
@@ -744,9 +764,11 @@ async function syncWriterProfile(user, { displayName, receiveSummary } = {}) {
 }
 
 let authModalScrollY = 0;
+let authPrevBodyOverflow = '';
 function lockAuthBackgroundScroll() {
   if (document.body.dataset.authScrollLocked === '1') return;
   authModalScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+  authPrevBodyOverflow = document.body.style.overflow;
   document.body.dataset.authScrollLocked = '1';
   document.documentElement.style.overflow = 'hidden';
   document.body.style.overflow = 'hidden';
@@ -761,7 +783,7 @@ function unlockAuthBackgroundScroll() {
   if (document.body.dataset.authScrollLocked !== '1') return;
   delete document.body.dataset.authScrollLocked;
   document.documentElement.style.overflow = '';
-  document.body.style.overflow = '';
+  document.body.style.overflow = authPrevBodyOverflow;
   document.body.style.position = '';
   document.body.style.top = '';
   document.body.style.left = '';
@@ -1438,7 +1460,7 @@ function openReader(id) {
   if (!vistos.includes(id)) {
     post.views = (post.views || 0) + 1;
     vistos.push(id);
-    localStorage.setItem('ecos_vistos', JSON.stringify(vistos.slice(-500)));
+    try { localStorage.setItem('ecos_vistos', JSON.stringify(vistos.slice(-500))); } catch (e) {}
     if (supabaseClient && !state.dbIsEmpty) supabaseClient.rpc('increment_post_views', { p_post_id: id }).then(() => {});
   }
 
@@ -1478,12 +1500,19 @@ function renderReaderActions(post) {
 
 function sharePost(id) {
   const url = `${window.location.origin}${window.location.pathname}#${encodeURIComponent(id)}`;
-  navigator.clipboard.writeText(url).then(() => showToast('Enlace copiado ✓'));
+  const done = () => showToast('Enlace copiado ✓');
+  const fail = () => showToast('No se pudo copiar. Copia el enlace desde la barra de direcciones.');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done, fail);
+  } else {
+    fail();
+  }
 }
 
 function closeReader() {
   document.getElementById('readerOverlay').classList.remove('show');
-  document.body.style.overflow = '';
+  if (document.body.dataset.authScrollLocked === '1') authPrevBodyOverflow = '';
+  else document.body.style.overflow = '';
   state.currentPostId = null;
   history.replaceState(null, '', window.location.pathname);
   emit('ecos:reader-closed');
@@ -1499,10 +1528,14 @@ async function toggleLike() {
   renderPosts();
   if (supabaseClient && !state.dbIsEmpty) {
     const vid = getVisitorId();
-    const res = post.likedByMe
-      ? await supabaseClient.from('post_likes').insert({ post_id: post.id, visitor_id: vid })
-      : await supabaseClient.from('post_likes').delete().eq('post_id', post.id).eq('visitor_id', vid);
-    if (res && res.error) showToast('Aviso: reacción guardada solo en sesión local');
+    try {
+      const res = post.likedByMe
+        ? await supabaseClient.from('post_likes').insert({ post_id: post.id, visitor_id: vid })
+        : await supabaseClient.from('post_likes').delete().eq('post_id', post.id).eq('visitor_id', vid);
+      if (res && res.error) showToast('Aviso: reacción guardada solo en sesión local');
+    } catch (e) {
+      showToast('Aviso: reacción guardada solo en sesión local');
+    }
   }
 }
 
@@ -1812,8 +1845,8 @@ function buildMap() {
     const ringOffset = (i % 2 === 0 ? -18 : 18);
     const node = {
       id: p.id, type: 'post',
-      label: p.title.split(':')[0].slice(0, 22),
-      fullTitle: p.title,
+      label: String(p.title || '').split(':')[0].slice(0, 22),
+      fullTitle: String(p.title || ''),
       postId: p.id,
       orbitR: outerOrbit + ringOffset,
       angle,
@@ -2095,7 +2128,16 @@ function showToast(msg) {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeReader(); closeComposer(); closeConfirm(); closeAuthModal(); closeAccountModal(); }
+  if (e.key !== 'Escape') return;
+  if (document.getElementById('readerOverlay').classList.contains('show')) closeReader();
+  closeComposer(); closeConfirm(); closeAuthModal(); closeAccountModal();
+});
+
+let resizeTimer;
+window.addEventListener('resize', () => {
+  if (state.view !== 'map') return;
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if (state.view === 'map') buildMap(); }, 200);
 });
 
 (async function init() {
