@@ -1,4 +1,4 @@
- import { createClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import { configurarCORS, verificarTokenAdmin, escaparHtml } from './_auth.js';
 
 export default async function handler(request, response) {
@@ -50,7 +50,7 @@ export default async function handler(request, response) {
 
     for (const email of destinatarios.slice(0, 50)) {
       try {
-        const r = await fetch('[https://api.resend.com/emails](https://api.resend.com/emails)', {
+        const r = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -108,7 +108,7 @@ function generarHTMLResumen(datos) {
 <body style="margin:0;padding:0;background:#0a0a0c;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
 <div style="max-width:600px;margin:0 auto;padding:32px 24px;">
   <div style="text-align:center;margin-bottom:32px;">
-    <div style="display:inline-block;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0b84a,#c9a22755%,#6b5410);line-height:64px;font-size:28px;color:#0a0a0c;">◉</div>
+    <div style="display:inline-block;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0b84a,#c9a227 55%,#6b5410);line-height:64px;font-size:28px;color:#0a0a0c;">◉</div>
     <h1 style="color:#e8e6e1;font-family:Georgia,serif;font-size:28px;font-weight:400;margin:16px 0 8px;">Ecos <em style="color:#c9a227;">del</em> Interior</h1>
     <div style="color:#6b6760;font-size:14px;font-style:italic;">Resumen de ${escaparHtml(mes)} ${escaparHtml(anio)}</div>
   </div>
@@ -130,7 +130,7 @@ function generarHTMLResumen(datos) {
   ${debatesHtml}
 
   <div style="text-align:center;margin-top:40px;padding-top:24px;border-top:1px solid #2a2a33;">
-    <a href="[https://ecosdelinterior.vercel.app](https://ecosdelinterior.vercel.app)" style="display:inline-block;background:linear-gradient(135deg,#c9a227,#9d7d14);color:#0a0a0c;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px;">Volver a Ecos del Interior</a>
+    <a href="https://ecosdelinterior.vercel.app" style="display:inline-block;background:linear-gradient(135deg,#c9a227,#9d7d14);color:#0a0a0c;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;font-size:14px;">Volver a Ecos del Interior</a>
   </div>
 </div>
 </body></html>`;

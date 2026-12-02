@@ -55,7 +55,13 @@
     .ext-panel h2{font-family:var(--font-serif);font-size:1.55rem;font-weight:400;margin-bottom:.4rem}
     .ext-panel h2 em{color:var(--accent);font-style:italic}
     .ext-panel .sub{color:var(--text-dim);font-size:.88rem;margin-bottom:1.3rem}
-    .ext-item{background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem;margin-bottom:.7rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+    .ext-item{background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem;margin-bottom:.7rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:nowrap}
+    .ext-item > :first-child{flex:1;min-width:0;overflow-wrap:break-word}
+    .ext-item > button,.ext-item > .btn-ghost{flex-shrink:0;white-space:nowrap}
+    .ext-item.ext-item-col{flex-direction:column;align-items:flex-start}
+    .ext-item.ext-item-col > :first-child{flex:none;width:100%}
+    .debate-meta-strip{display:flex;gap:.55rem;flex-wrap:wrap;margin-bottom:1rem;font-size:.78rem;color:var(--text-dim)}
+    .debate-pill{background:var(--bg-soft);border:1px solid var(--border);border-radius:30px;padding:.28rem .75rem}
     .logro-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.8rem;margin-top:1rem}
     .logro-card{background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem;opacity:.45}
     .logro-card.unlocked{opacity:1;border-color:var(--accent)}
@@ -223,7 +229,7 @@
       { id: 'btnInf', text: '🧭 Influencias', fn: () => llamarIA('influencias', post) },
       { id: 'btnSoc', text: '🏛 Socrático', fn: () => llamarIA('socratico', post) },
       { id: 'btnJun', text: '🌒 Junguiano', fn: () => llamarIA('junguiano', post) },
-      { id: 'btnDeb', text: '🗣 Debates', fn: () => llamarIA('debates', post) },
+      { id: 'btnDeb', text: '🗣 Debates', fn: () => llamarIA('debates', post, 'aiResultBox', { extra: 'eco_en_contexto' }) },
       { id: 'btnCon', text: '⚡ Tensiones', fn: () => llamarIA('contradicciones', post) },
       { id: 'btnTrd', text: '🌐 Traducir', fn: () => llamarIA('traduccion', post) }
     ];
@@ -252,23 +258,99 @@
     });
   }
 
-  async function llamarIA(modo, post, targetId = 'aiResultBox') {
+  const TITULOS_IA = {
+    oraculo: '🔮 Oráculo Filosófico',
+    socratico: '🏛 Diálogo Socrático',
+    junguiano: '🌒 Análisis Junguiano',
+    debates: '🗣 Debates Filosóficos',
+    contradicciones: '⚡ Tensiones y Paradojas',
+    influencias: '🧭 Genealogía e Influencias',
+    traduccion: '🌐 Traducción Literaria (EN)'
+  };
+
+  function construirCorpusEcos(lista, incluirComentarios = true, maxTotalChars = 12500) {
+    if (!Array.isArray(lista) || lista.length === 0) return '';
+    const perEcoMax = Math.max(150, Math.min(340, Math.floor(maxTotalChars / Math.max(1, lista.length)) - 90));
+    let out = '';
+    for (const p of lista) {
+      const comments = incluirComentarios && Array.isArray(p.comments) && p.comments.length
+        ? '\n  Comentarios (' + p.comments.length + '): ' + p.comments.slice(-4).map(c => `${c.author || 'Lector'}: "${String(c.text || '').slice(0, 120)}"`).join(' | ')
+        : '';
+      const bloque = `• ${p.title} [${p.tag || 'filosofía'} · por ${p.author || 'Anónimo'}]: ${(p.content || '').slice(0, perEcoMax)}${comments}\n\n`;
+      if (out.length + bloque.length > maxTotalChars) break;
+      out += bloque;
+    }
+    return out.trim();
+  }
+
+  function formatearResultadoIA(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return 'Sin respuesta.';
+    if ((text.startsWith('{') && text.endsWith('}')) || (text.startsWith('[') && text.endsWith(']'))) {
+      try {
+        const obj = JSON.parse(text);
+        if (Array.isArray(obj.preguntas)) {
+          return obj.preguntas.map((q, i) => `${i + 1}. ${q}`).join('\n\n');
+        }
+        if (obj.arquetipo) {
+          return `ARQUETIPO DOMINANTE\n${obj.arquetipo}\n\nLA SOMBRA PROYECTADA\n${obj.sombra || ''}\n\nCAMINO DE INTEGRACIÓN\n${obj.integracion || ''}`.trim();
+        }
+        if (Array.isArray(obj.contradicciones)) {
+          return obj.contradicciones.length
+            ? obj.contradicciones.map(c => `⚡ ${c.frase || ''}\n${c.explicacion || ''}`).join('\n\n')
+            : 'No se detectaron contradicciones marcadas.';
+        }
+        if (obj.tema || obj.resumen) {
+          return `${obj.tema ? `🗣 ${obj.tema}\n\n` : ''}${obj.resumen || ''}`.trim();
+        }
+      } catch (e) {}
+    }
+    return text;
+  }
+
+  async function llamarIA(modo, post, targetId = 'aiResultBox', opts = {}) {
     unlock('ia');
     const box = document.getElementById(targetId);
     if (!box) return;
+    const tituloModo = TITULOS_IA[modo] || `Análisis filosófico (${modo})`;
     box.style.display = 'block';
-    box.innerHTML = `<div class="ai-box-header">✦ Procesando análisis filosófico (${App.escapeHtml(modo)})…</div><div class="ai-box-body">Consultando la mente filosófica…</div>`;
+    box.innerHTML = `<div class="ai-box-header">✦ Procesando ${App.escapeHtml(tituloModo)}…</div><div class="ai-box-body">Consultando la mente filosófica…</div>`;
     try {
+      const todosLosEcos = App.getPosts();
+      const ecosPayload = todosLosEcos.slice(0, 40).map(p => ({
+        titulo: p.title,
+        categoria: p.tag,
+        autor: p.author,
+        resumen: (p.content || '').slice(0, 220),
+        comentarios: (p.comments || []).slice(-4).map(c => `${c.author || 'Lector'}: ${String(c.text || '').slice(0, 110)}`)
+      }));
       const resp = await fetch('/api/ai-features', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          modo, titulo: post.title, contenido: post.content,
-          ecos: App.getPosts().slice(0, 15).map(p => ({ titulo: p.title, categoria: p.tag, resumen: p.content.slice(0, 180) }))
+          mode: modo,
+          modo,
+          titulo: post.title || '',
+          contenido: post.content || '',
+          extra: opts.extra || '',
+          ecos: ecosPayload
         })
       });
       const data = await resp.json();
-      box.querySelector('.ai-box-body').textContent = data.resultado || data.error || 'Sin respuesta.';
-    } catch (e) { box.querySelector('.ai-box-body').textContent = 'Error de conexión con IA.'; }
+      const header = box.querySelector('.ai-box-header');
+      const body = box.querySelector('.ai-box-body');
+      if (!resp.ok || data.error) {
+        if (header) header.textContent = `✦ ${tituloModo} · Aviso`;
+        if (body) body.textContent = data.error || 'No se pudo completar el análisis.';
+        return;
+      }
+      if (header) header.textContent = `✦ ${tituloModo}`;
+      if (body) body.textContent = formatearResultadoIA(data.resultado);
+    } catch (e) {
+      const header = box.querySelector('.ai-box-header');
+      const body = box.querySelector('.ai-box-body');
+      if (header) header.textContent = `✦ ${tituloModo} · Error`;
+      if (body) body.textContent = 'Error de conexión con IA.';
+    }
   }
 
   let extModal = null;
@@ -307,7 +389,7 @@
     const run = () => {
       const val = document.getElementById('iaPostSelect').value;
       if (val === '__ALL__') {
-        const corpus = posts.slice(0, 15).map(p => `• ${p.title} (${p.tag}): ${p.content.slice(0, 260)}`).join('\n\n');
+        const corpus = construirCorpusEcos(posts, true, 12500);
         llamarIA(modo, { title: 'Obra completa: Ecos del Interior', content: corpus }, 'iaModalBox');
       } else {
         const chosen = posts.find(p => p.id === val);
@@ -328,12 +410,53 @@
   }
 
   function abrirDebates() {
-    abrirHerramientaIA({
-      tituloHtml: '<em>Debates</em> Filosóficos',
-      subtitulo: 'Contrapuntos, tesis opuestas y tensiones dialécticas frente a cada reflexión.',
-      modo: 'debates',
-      btnTexto: '🗣 Abrir debate filosófico'
-    });
+    const posts = App.getPosts();
+    const totalComentarios = posts.reduce((acc, p) => acc + (p.comments?.length || 0), 0);
+    const totalAutores = new Set(posts.map(p => p.author || 'Anónimo')).size;
+    const categorias = ['filosofía', 'psique', 'existencia', 'voluntad', 'conciencia'];
+
+    abrirModalExt(`
+      <h2><em>Debates</em> Filosóficos</h2>
+      <p class="sub">Analiza los grandes temas en discusión, tesis opuestas y diálogos vivos a través de todos los ecos publicados y sus comentarios.</p>
+      <div class="debate-meta-strip">
+        <span class="debate-pill">📜 ${posts.length} ecos publicados</span>
+        <span class="debate-pill">💬 ${totalComentarios} comentarios</span>
+        <span class="debate-pill">✍️ ${totalAutores} ${totalAutores === 1 ? 'voz' : 'voces'}</span>
+      </div>
+      <div class="field">
+        <label>Alcance del debate colectivo</label>
+        <select class="select" id="debateScopeSelect">
+          <option value="__ALL__">✦ Todos los ecos publicados (panorama completo)</option>
+          ${categorias.map(c => {
+            const count = posts.filter(p => p.tag === c).length;
+            const label = c.charAt(0).toUpperCase() + c.slice(1);
+            return `<option value="${c}">Todos los ecos de ${label} (${count})</option>`;
+          }).join('')}
+        </select>
+      </div>
+      <button class="btn-primary" id="debateRunBtn">🗣 Analizar debates en todos los ecos</button>
+      <div class="ai-box" id="debateModalBox" style="display:block">
+        <div class="ai-box-header">✦ Debates Filosóficos</div>
+        <div class="ai-box-body">Iniciando análisis global de los ecos…</div>
+      </div>`);
+
+    const runDebate = () => {
+      const scope = document.getElementById('debateScopeSelect').value;
+      const seleccionados = scope === '__ALL__' ? posts : posts.filter(p => p.tag === scope);
+      if (seleccionados.length === 0) {
+        const box = document.getElementById('debateModalBox');
+        if (box) box.querySelector('.ai-box-body').textContent = 'No hay ecos publicados en esta categoría todavía.';
+        return;
+      }
+      const corpus = construirCorpusEcos(seleccionados, true, 13000);
+      const tituloAnalisis = scope === '__ALL__'
+        ? `Todos los ecos publicados (${seleccionados.length} ecos)`
+        : `Todos los ecos de ${scope} (${seleccionados.length} ecos)`;
+      llamarIA('debates', { title: tituloAnalisis, content: corpus }, 'debateModalBox');
+    };
+
+    document.getElementById('debateRunBtn').onclick = runDebate;
+    runDebate();
   }
 
   function abrirTensiones() {
@@ -382,7 +505,7 @@
       const autoresHtml = Object.entries(mapaAutores)
         .filter(([autor, list]) => !term || autor.toLowerCase().includes(term) || list.some(p => p.title.toLowerCase().includes(term)))
         .map(([autor, list]) => `
-          <div class="ext-item" style="flex-direction:column;align-items:flex-start">
+          <div class="ext-item ext-item-col">
             <div><b>✍️ ${App.escapeHtml(autor)}</b> · <span style="font-size:.8rem;color:var(--accent)">${list.length} ecos publicados</span></div>
             <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem">
               ${list.map(p => `<button class="chip" onclick="window._closeExt();EcosApp.openReader('${App.escapeHtml(p.id)}')">${App.escapeHtml(p.title.split(':')[0])}</button>`).join('')}
@@ -393,7 +516,7 @@
         .filter(a => !term || a.text.toLowerCase().includes(term) || (a.sourceTitle || '').toLowerCase().includes(term))
         .slice(-8).reverse()
         .map(a => `
-          <div class="ext-item" style="flex-direction:column;align-items:flex-start">
+          <div class="ext-item ext-item-col">
             <div style="font-family:var(--font-serif);font-style:italic">“${App.escapeHtml(a.text)}”</div>
             <div style="font-size:.76rem;color:var(--text-faint);margin-top:.3rem">✦ Mención en: ${App.escapeHtml(a.sourceTitle || 'Ecos del Interior')}</div>
           </div>`).join('');
@@ -455,13 +578,17 @@
       <div id="resBox" style="max-height:400px;overflow:auto"></div>`);
     const buildPayload = () => {
       const all = App.getPosts(), afs = App.getAforismos();
+      const now = new Date();
+      const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+      const destacados = all.slice().sort((a, b) => ((b.likes || 0) + (b.views || 0)) - ((a.likes || 0) + (a.views || 0))).slice(0, 3);
       return {
+        mes: meses[now.getMonth()],
+        anio: now.getFullYear(),
         totalEcos: all.length,
-        totalAforismos: afs.length,
         totalComentarios: all.reduce((s, p) => s + (p.comments?.length || 0), 0),
-        totalLikes: all.reduce((s, p) => s + (p.likes || 0), 0),
-        aforismoDestacado: afs.length ? afs[afs.length - 1].text : '',
-        topEcos: all.slice(0, 3).map(p => ({ titulo: p.title, autor: p.author, likes: p.likes || 0, comentarios: p.comments?.length || 0 }))
+        autoresActivos: new Set(all.map(p => p.author || 'Anónimo')).size,
+        aforismoTop: afs.length ? afs[afs.length - 1].text : '',
+        ecosDestacados: destacados
       };
     };
     document.getElementById('btnPrevRes').onclick = async () => {
@@ -475,7 +602,8 @@
     if (sendBtn) sendBtn.onclick = async () => {
       const r = await fetch('/api/resumen-mensual', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + App.getAdminToken() }, body: JSON.stringify({ accion: 'enviar', datos: buildPayload() }) });
       const d = await r.json();
-      App.showToast(r.ok ? `Enviado a ${d.enviados || 0} suscriptores` : (d.error || 'Error'));
+      const enviadosCount = Array.isArray(d.enviados) ? d.enviados.filter(x => x.ok).length : (d.enviados || 0);
+      App.showToast(r.ok ? `Enviado a ${enviadosCount} suscriptores` : (d.error || 'Error'));
     };
   }
 

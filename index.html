@@ -128,6 +128,12 @@ nav{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
 .aforismo-text{font-family:var(--font-serif);font-size:.9rem;line-height:1.6;color:var(--text);font-style:italic}
 .aforismo-source{display:flex;align-items:center;gap:.4rem;margin-top:.5rem;font-size:.7rem;color:var(--text-faint)}
 .aforismo-source .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.6}
+.aforismo-new{display:inline-block;background:var(--accent-glow);color:var(--accent);font-size:.6rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:.12rem .4rem;border-radius:4px;margin-left:.35rem}
+.aforismo-del{position:absolute;top:.75rem;right:0;background:transparent;border:none;color:var(--text-faint);cursor:pointer;font-size:.8rem;padding:2px 6px}
+.aforismo-del:hover{color:var(--danger)}
+.aforismo-generating{display:flex;align-items:center;gap:.6rem;padding:.9rem 0;border-bottom:1px solid var(--border);color:var(--accent);font-size:.82rem;font-style:italic}
+.aforismo-generating .spinner{width:14px;height:14px;border:2px solid var(--accent-glow);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
 
 .overlay{position:fixed;inset:0;background:var(--overlay-bg);z-index:3000;display:none;align-items:center;justify-content:center;padding:1.5rem 1rem;overflow-y:auto}
 .overlay.show{display:flex}
@@ -827,12 +833,33 @@ function renderPosts() {
 
 function renderAforismos() {
   const list = document.getElementById('aforismosList');
+  if (!list) return;
   document.getElementById('aforismosCount').textContent = state.aforismos.length;
   list.innerHTML = state.aforismos.slice().reverse().map(af => `
     <div class="aforismo-item">
       <div class="aforismo-text">${escapeHtml(af.text)}</div>
-      <div class="aforismo-source"><span class="dot"></span><span>${escapeHtml(af.sourceTitle || 'Ecos del Interior')}</span></div>
+      <div class="aforismo-source">
+        <span class="dot"></span>
+        <span>${escapeHtml(af.sourceTitle || 'Ecos del Interior')}</span>
+        ${af.isNew ? '<span class="aforismo-new">Nuevo</span>' : ''}
+      </div>
+      ${(state.role === 'admin' && !String(af.id).startsWith('af-')) ? `<button class="aforismo-del" title="Eliminar aforismo" aria-label="Eliminar aforismo" onclick="confirmDeleteAforismo('${escapeHtml(af.id)}')">✕</button>` : ''}
     </div>`).join('');
+}
+
+function confirmDeleteAforismo(id) {
+  document.getElementById('confirmTitle').textContent = '¿Eliminar este aforismo?';
+  document.getElementById('confirmText').textContent = 'Esta acción no se puede deshacer.';
+  document.getElementById('confirmYes').onclick = async () => {
+    closeConfirm();
+    try {
+      await adminAction('delete_aforismo', { id });
+      state.aforismos = state.aforismos.filter(a => String(a.id) !== String(id));
+      renderAforismos();
+      showToast('Aforismo eliminado');
+    } catch (e) { showToast('Error: ' + e.message); }
+  };
+  document.getElementById('confirmOverlay').classList.add('show');
 }
 
 function openReader(id) {
@@ -1010,6 +1037,83 @@ function selectCover(u, el) {
   el.classList.add('selected');
 }
 
+async function getAuthHeaderForApi() {
+  if (state.role === 'admin') {
+    const t = getAdminToken();
+    return t ? 'Bearer ' + t : '';
+  }
+  if (supabaseClient && state.user) {
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session?.access_token) return 'Bearer ' + session.access_token;
+    } catch (e) {}
+  }
+  return '';
+}
+
+async function generarYGuardarAforismo({ id, title, content }) {
+  const list = document.getElementById('aforismosList');
+  const placeholder = document.createElement('div');
+  placeholder.className = 'aforismo-generating';
+  placeholder.innerHTML = `<div class="spinner"></div><span>Destilando aforismo con IA…</span>`;
+  if (list) list.insertBefore(placeholder, list.firstChild);
+
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    const authHeader = await getAuthHeaderForApi();
+    if (authHeader) headers['Authorization'] = authHeader;
+
+    const resp = await fetch('/api/generar-aforismo', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ titulo: title, contenido: content, postId: id, guardar: true })
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || !data.aforismo) {
+      showToast('Aviso: ' + (data.error || 'no se pudo generar el aforismo'));
+      return;
+    }
+
+    const afText = data.aforismo;
+    let guardado = Boolean(data.guardado);
+
+    if (!guardado) {
+      if (state.role === 'admin') {
+        await adminAction('create_aforismo', { text: afText, source_post_id: id, source_title: title });
+        guardado = true;
+      } else if (supabaseClient && state.user) {
+        const { error: afErr } = await supabaseClient.from('aforismos').insert({
+          text: afText,
+          source_post_id: id,
+          source_title: title
+        });
+        if (!afErr) guardado = true;
+        else console.warn('Error insertando aforismo en Supabase:', afErr.message);
+      }
+    }
+
+    await loadAllData();
+    const yaExiste = state.aforismos.some(a => a.text === afText && a.sourceTitle === title);
+    if (!yaExiste) {
+      state.aforismos.push({ id: 'af-local-' + Date.now(), text: afText, sourceTitle: title, isNew: true });
+    } else {
+      for (let i = state.aforismos.length - 1; i >= 0; i--) {
+        if (state.aforismos[i].text === afText && state.aforismos[i].sourceTitle === title) {
+          state.aforismos[i].isNew = true;
+          break;
+        }
+      }
+    }
+    renderAforismos();
+    showToast('✦ Nuevo aforismo generado por IA');
+  } catch (e) {
+    console.warn('Error generando aforismo:', e);
+    showToast('Aviso: no se pudo generar el aforismo');
+  } finally {
+    placeholder.remove();
+  }
+}
+
 async function publishPost() {
   const author = document.getElementById('newAuthor').value.trim() || state.writer || 'Anónimo';
   const title = document.getElementById('newTitle').value.trim();
@@ -1017,26 +1121,24 @@ async function publishPost() {
   const content = document.getElementById('newContent').value.trim();
   const btn = document.getElementById('publishBtn');
   if (!title || !content) { showToast('Título y texto son obligatorios'); return; }
+  const isNew = !state.editingPostId;
   const id = state.editingPostId || ('post-' + Date.now());
   btn.disabled = true; btn.textContent = 'Guardando…';
   try {
-    if (state.role === 'admin') await adminAction('upsert_post', { id, author_name: author, tag, title, content, cover: state.selectedCover });
-    else if (supabaseClient && state.user) {
-      if (state.editingPostId) await supabaseClient.from('posts').update({ author_name: author, tag, title, content, cover: state.selectedCover }).eq('id', id);
-      else await supabaseClient.from('posts').insert({ id, author_id: state.user.id, author_name: author, tag, title, content, cover: state.selectedCover });
+    if (state.role === 'admin') {
+      await adminAction('upsert_post', { id, author_name: author, tag, title, content, cover: state.selectedCover });
+    } else if (supabaseClient && state.user) {
+      const res = state.editingPostId
+        ? await supabaseClient.from('posts').update({ author_name: author, tag, title, content, cover: state.selectedCover }).eq('id', id)
+        : await supabaseClient.from('posts').insert({ id, author_id: state.user.id, author_name: author, tag, title, content, cover: state.selectedCover });
+      if (res && res.error) throw new Error(res.error.message || 'No se pudo guardar el eco');
     }
+    state.editingPostId = null;
     closeComposer();
     await loadAllData();
     showToast('Eco guardado ✓');
-    if (!state.editingPostId) {
-      const resp = await fetch('/api/generar-aforismo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ titulo: title, contenido: content }) });
-      const data = await resp.json();
-      if (data.aforismo) {
-        if (state.role === 'admin') await adminAction('create_aforismo', { text: data.aforismo, source_post_id: id, source_title: title });
-        else if (supabaseClient && state.user) await supabaseClient.from('aforismos').insert({ text: data.aforismo, source_post_id: id, source_title: title });
-        await loadAllData();
-        showToast('✦ Aforismo generado por IA');
-      }
+    if (isNew) {
+      await generarYGuardarAforismo({ id, title, content });
     }
   } catch (e) { showToast('Error: ' + e.message); }
   finally { btn.disabled = false; btn.textContent = 'Publicar'; }
