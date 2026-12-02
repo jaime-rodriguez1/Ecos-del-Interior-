@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -209,6 +209,9 @@ nav{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
 
 footer{border-top:1px solid var(--border);padding:2.5rem 1.5rem;text-align:center;color:var(--text-faint);font-size:.82rem;margin-top:3rem}
 #mindmapCanvas{touch-action:none;user-select:none;cursor:grab}
+.map-legend{display:flex;justify-content:center;gap:1.5rem;margin-top:1rem;flex-wrap:wrap;font-size:.8rem;color:var(--text-dim)}
+.map-legend span{display:flex;align-items:center;gap:.45rem}
+.legend-dot{width:11px;height:11px;border-radius:50%;display:inline-block}
 @media (max-width:720px){
   .posts-grid{grid-template-columns:1fr}
   .reader-body,.composer-body{padding:1.4rem}
@@ -309,7 +312,7 @@ footer{border-top:1px solid var(--border);padding:2.5rem 1.5rem;text-align:cente
     <section class="mindmap-container" id="mindmapContainer" style="display:none">
       <div style="text-align:center;margin-bottom:1.5rem">
         <h2 style="font-family:var(--font-serif);font-size:clamp(1.6rem,4vw,2.2rem);font-weight:400;margin-bottom:.5rem">Mapa <em style="color:var(--accent);font-style:italic">Mental</em> de los Ecos</h2>
-        <p style="color:var(--text-dim);font-size:.95rem;font-family:var(--font-serif);max-width:640px;margin:0 auto">Cada nodo es un eco. Las líneas son los hilos invisibles que unen las ideas. Haz clic en un nodo azul para abrir su lectura.</p>
+        <p style="color:var(--text-dim);font-size:.95rem;font-family:var(--font-serif);max-width:640px;margin:0 auto">Cada nodo es un eco o un concepto filosófico vivo. Arrastra los nodos, acércate y haz clic en cualquier eco para sumergirte en su lectura.</p>
       </div>
       <div style="display:flex;justify-content:center;gap:1.5rem;margin:1.2rem 0;flex-wrap:wrap;font-size:.82rem;color:var(--text-faint)">
         <span><b style="color:var(--accent)" id="statPosts">0</b> ecos</span>
@@ -321,10 +324,16 @@ footer{border-top:1px solid var(--border);padding:2.5rem 1.5rem;text-align:cente
         <button class="chip" data-tool="filosofía" onclick="setMapTool('filosofía', this)">Filosofía</button>
         <button class="chip" data-tool="psique" onclick="setMapTool('psique', this)">Psique</button>
         <button class="chip" data-tool="existencia" onclick="setMapTool('existencia', this)">Existencia</button>
+        <button class="chip" data-tool="voluntad" onclick="setMapTool('voluntad', this)">Voluntad</button>
+        <button class="chip" data-tool="conciencia" onclick="setMapTool('conciencia', this)">Conciencia</button>
         <button class="chip" onclick="resetMapView()">↻ Recentrar</button>
       </div>
       <canvas id="mindmapCanvas" style="width:100%;height:600px;display:block;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)"></canvas>
-      <p style="text-align:center;margin-top:.8rem;font-size:.8rem;color:var(--text-faint)">Arrastra para mover · Rueda para acercar · Clic en un eco para leerlo</p>
+      <div class="map-legend">
+        <span><i class="legend-dot" style="background:#c9a227"></i> Núcleo</span>
+        <span><i class="legend-dot" style="background:#8b6fc0"></i> Conceptos filosóficos</span>
+        <span><i class="legend-dot" style="background:#7a9ec9"></i> Ecos publicados (clic para leer)</span>
+      </div>
     </section>
   </div>
   <aside class="aforismos-panel" id="aforismosPanel">
@@ -564,7 +573,6 @@ function toggleTheme() {
   localStorage.setItem('ecos_theme', next);
   localStorage.setItem('ecos_theme_manual', 'true');
   document.getElementById('themeToggle').textContent = next === 'night' ? '🌙' : '☀️';
-  if (state.view === 'map') drawMap();
   showToast(next === 'night' ? 'Modo oscuro 🌙' : 'Modo claro ☀️');
 }
 
@@ -756,6 +764,7 @@ async function loadAllData() {
 
   renderPosts();
   renderAforismos();
+  if (state.view === 'map') buildMap();
   emit('ecos:data-loaded', { posts: state.posts, aforismos: state.aforismos });
 }
 
@@ -1047,6 +1056,9 @@ function confirmDelete(id) {
 }
 function closeConfirm() { document.getElementById('confirmOverlay').classList.remove('show'); }
 
+/* ============================================
+   MAPA MENTAL ANIMADO CON FÍSICA DE FUERZAS
+   ============================================ */
 function setView(v) {
   state.view = v;
   document.getElementById('viewPosts').classList.toggle('active', v === 'posts');
@@ -1055,92 +1067,279 @@ function setView(v) {
   document.getElementById('filtersBar').style.display = v === 'posts' ? 'flex' : 'none';
   document.getElementById('postsGrid').style.display = v === 'posts' ? 'grid' : 'none';
   document.getElementById('mindmapContainer').style.display = v === 'map' ? 'block' : 'none';
-  if (v === 'map') { emit('ecos:map-opened'); setTimeout(buildMap, 40); }
+  if (v === 'map') {
+    emit('ecos:map-opened');
+    setTimeout(buildMap, 40);
+  } else {
+    stopMapLoop();
+  }
 }
 
 const CONCEPTS = {
-  'Dolor': ['dolor','sufrimiento','herida'],
-  'Memoria': ['memoria','recuerdo','olvido'],
-  'Deseo': ['deseo','anhelo','carencia'],
-  'Miedo': ['miedo','temor','amenaza'],
-  'Voluntad': ['voluntad','impulso','poder'],
-  'Conciencia': ['conciencia','consciente','despertar'],
-  'Identidad': ['identidad','autoimagen','creencia']
+  'Dolor': ['dolor','sufrimiento','herida','privación'],
+  'Memoria': ['memoria','recuerdo','olvido','pasado'],
+  'Deseo': ['deseo','anhelo','carencia','satisfacción'],
+  'Miedo': ['miedo','temor','amenaza','frustración'],
+  'Voluntad': ['voluntad','impulso','poder','instintiva'],
+  'Conciencia': ['conciencia','consciente','despertar','transformación'],
+  'Identidad': ['identidad','autoimagen','creencia','juicio']
 };
-let mapNodes = [], mapEdges = [], mapCam = { x: 0, y: 0, zoom: 1 }, mapDrag = false, mapLast = { x: 0, y: 0 }, mapClickNode = null;
+
+let mapNodes = [], mapEdges = [], mapCam = { x: 0, y: 0, zoom: 1 };
+let mapPanning = false, mapDraggingNode = null, mapDownNode = null, mapLast = { x: 0, y: 0 }, mapHover = null;
+let mapAnimId = null, mapPhase = 0;
+
 function setMapTool(t, btn) {
   state.mapTool = t;
   document.querySelectorAll('#mindmapContainer .chip').forEach(c => c.classList.remove('active'));
   if (btn) btn.classList.add('active');
   buildMap();
 }
-function resetMapView() { mapCam = { x: 0, y: 0, zoom: 1 }; drawMap(); showToast('Vista recentrada'); }
+
+function resetMapView() {
+  mapCam = { x: 0, y: 0, zoom: 1 };
+  buildMap();
+  showToast('Vista recentrada');
+}
+
 function buildMap() {
   const canvas = document.getElementById('mindmapCanvas');
   if (!canvas) return;
   const rect = canvas.getBoundingClientRect();
-  canvas.width = rect.width; canvas.height = rect.height;
-  const cx = rect.width / 2, cy = rect.height / 2;
-  mapNodes = [{ id: 'center', label: 'Ecos', x: cx, y: cy, r: 34, color: '#c9a227' }];
+  canvas.width = Math.max(300, rect.width);
+  canvas.height = Math.max(400, rect.height);
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+
+  mapNodes = [];
   mapEdges = [];
+
+  const center = { id: 'center', type: 'center', label: 'Ecos del Interior', x: cx, y: cy, vx: 0, vy: 0, r: 34, color: '#c9a227', pinned: true };
+  mapNodes.push(center);
+
+  const conceptNames = Object.keys(CONCEPTS);
+  const conceptMap = {};
+  conceptNames.forEach((name, idx) => {
+    const a = (idx / conceptNames.length) * Math.PI * 2 - Math.PI / 2;
+    const rad = Math.min(cx, cy) * 0.42;
+    const node = {
+      id: 'concept-' + name, type: 'concept', label: name,
+      x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad,
+      vx: 0, vy: 0, r: 21, color: '#8b6fc0'
+    };
+    mapNodes.push(node);
+    conceptMap[name] = node;
+    mapEdges.push([center, node, 130]);
+  });
+
   const filtered = state.mapTool === 'all' ? state.posts : state.posts.filter(p => p.tag === state.mapTool);
   filtered.forEach((p, i) => {
     const a = (i / Math.max(1, filtered.length)) * Math.PI * 2;
-    const rad = Math.min(cx, cy) * 0.65;
-    const n = { id: p.id, label: p.title.split(':')[0].slice(0, 24), postId: p.id, x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad, r: 14, color: '#7a9ec9' };
-    mapNodes.push(n);
-    mapEdges.push([mapNodes[0], n]);
+    const rad = Math.min(cx, cy) * 0.78;
+    const node = {
+      id: p.id, type: 'post', label: p.title.split(':')[0].slice(0, 22), fullTitle: p.title,
+      postId: p.id, x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad,
+      vx: 0, vy: 0, r: 13, color: '#7a9ec9'
+    };
+    mapNodes.push(node);
+    mapEdges.push([center, node, 220]);
+
+    const fullText = ((p.title || '') + ' ' + (p.content || '')).toLowerCase();
+    conceptNames.forEach(cName => {
+      if (CONCEPTS[cName].some(kw => fullText.includes(kw))) {
+        mapEdges.push([conceptMap[cName], node, 115]);
+      }
+    });
   });
+
   document.getElementById('statPosts').textContent = filtered.length;
-  document.getElementById('statConcepts').textContent = Object.keys(CONCEPTS).length;
+  document.getElementById('statConcepts').textContent = conceptNames.length;
   document.getElementById('statLinks').textContent = mapEdges.length;
-  drawMap();
+
+  startMapLoop();
 }
+
+function stepMapPhysics() {
+  const canvas = document.getElementById('mindmapCanvas');
+  if (!canvas) return;
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+
+  for (let i = 0; i < mapNodes.length; i++) {
+    const a = mapNodes[i];
+    if (a.pinned || a === mapDraggingNode) continue;
+
+    // Suave atracción orbital hacia el centro
+    a.vx += (cx - a.x) * 0.0018;
+    a.vy += (cy - a.y) * 0.0018;
+
+    // Repulsión mutua entre nodos
+    for (let j = i + 1; j < mapNodes.length; j++) {
+      const b = mapNodes[j];
+      const dx = a.x - b.x, dy = a.y - b.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const minDist = a.r + b.r + 58;
+      if (dist < minDist) {
+        const force = ((minDist - dist) / dist) * 0.14;
+        if (!a.pinned && a !== mapDraggingNode) { a.vx += dx * force; a.vy += dy * force; }
+        if (!b.pinned && b !== mapDraggingNode) { b.vx -= dx * force; b.vy -= dy * force; }
+      }
+    }
+  }
+
+  // Resortes en conexiones
+  mapEdges.forEach(([a, b, restLen]) => {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const pull = (dist - restLen) * 0.006;
+    const fx = (dx / dist) * pull, fy = (dy / dist) * pull;
+    if (!a.pinned && a !== mapDraggingNode) { a.vx += fx; a.vy += fy; }
+    if (!b.pinned && b !== mapDraggingNode) { b.vx -= fx; b.vy -= fy; }
+  });
+
+  // Integración y flotación orgánica continua
+  mapPhase += 0.025;
+  mapNodes.forEach((n, idx) => {
+    if (n.pinned || n === mapDraggingNode) return;
+    n.vx = (n.vx + Math.cos(mapPhase + idx) * 0.04) * 0.86;
+    n.vy = (n.vy + Math.sin(mapPhase * 0.9 + idx) * 0.04) * 0.86;
+    n.x += n.vx;
+    n.y += n.vy;
+  });
+}
+
 function drawMap() {
   const canvas = document.getElementById('mindmapCanvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
+  const isLight = ['light', 'day', 'dawn'].includes(document.documentElement.getAttribute('data-theme'));
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+
   ctx.save();
   ctx.translate(canvas.width / 2 + mapCam.x, canvas.height / 2 + mapCam.y);
   ctx.scale(mapCam.zoom, mapCam.zoom);
   ctx.translate(-canvas.width / 2, -canvas.height / 2);
-  ctx.strokeStyle = 'rgba(201,162,39,0.35)';
-  mapEdges.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); });
-  mapNodes.forEach(n => {
-    ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fillStyle = n.color; ctx.fill();
-    ctx.fillStyle = '#e8e6e1'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(n.label, n.x, n.y + n.r + 13);
+
+  // Líneas de conexión
+  mapEdges.forEach(([a, b]) => {
+    const isHighlighted = mapHover && (mapHover === a || mapHover === b);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = isHighlighted ? 'rgba(201,162,39,0.85)' : (a.type === 'concept' || b.type === 'concept' ? 'rgba(139,111,192,0.34)' : 'rgba(201,162,39,0.22)');
+    ctx.lineWidth = isHighlighted ? 1.8 : 1;
+    ctx.stroke();
   });
+
+  // Nodos con aura pulsante
+  const pulse = (Math.sin(mapPhase * 2) + 1) * 0.5;
+  mapNodes.forEach(n => {
+    const hovered = mapHover === n;
+    const glowR = n.r + (hovered ? 10 : (n.type === 'center' ? 6 + pulse * 5 : 3 + pulse * 2));
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, glowR, 0, Math.PI * 2);
+    ctx.fillStyle = n.type === 'center' ? 'rgba(201,162,39,0.18)' : n.type === 'concept' ? 'rgba(139,111,192,0.16)' : (hovered ? 'rgba(201,162,39,0.28)' : 'rgba(122,158,201,0.12)');
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, hovered ? n.r + 2 : n.r, 0, Math.PI * 2);
+    ctx.fillStyle = hovered && n.type === 'post' ? '#e0b84a' : n.color;
+    ctx.fill();
+
+    ctx.fillStyle = isLight ? '#1a1815' : '#e8e6e1';
+    ctx.font = n.type === 'center' ? 'bold 12px Georgia, serif' : n.type === 'concept' ? '600 11px sans-serif' : '11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(hovered && n.fullTitle ? n.fullTitle.slice(0, 34) : n.label, n.x, n.y + n.r + 14);
+  });
+
   ctx.restore();
 }
-function hitMapNode(sx, sy) {
-  const canvas = document.getElementById('mindmapCanvas');
-  const wx = (sx - canvas.width / 2 - mapCam.x) / mapCam.zoom + canvas.width / 2;
-  const wy = (sy - canvas.height / 2 - mapCam.y) / mapCam.zoom + canvas.height / 2;
-  return mapNodes.find(n => Math.hypot(wx - n.x, wy - n.y) <= n.r + 8) || null;
+
+function startMapLoop() {
+  stopMapLoop();
+  function tick() {
+    if (state.view !== 'map') return;
+    stepMapPhysics();
+    drawMap();
+    mapAnimId = requestAnimationFrame(tick);
+  }
+  mapAnimId = requestAnimationFrame(tick);
 }
+
+function stopMapLoop() {
+  if (mapAnimId) { cancelAnimationFrame(mapAnimId); mapAnimId = null; }
+}
+
+function screenToMapWorld(sx, sy) {
+  const canvas = document.getElementById('mindmapCanvas');
+  return {
+    x: (sx - canvas.width / 2 - mapCam.x) / mapCam.zoom + canvas.width / 2,
+    y: (sy - canvas.height / 2 - mapCam.y) / mapCam.zoom + canvas.height / 2
+  };
+}
+
+function hitMapNode(sx, sy) {
+  const w = screenToMapWorld(sx, sy);
+  for (let i = mapNodes.length - 1; i >= 0; i--) {
+    const n = mapNodes[i];
+    if (Math.hypot(w.x - n.x, w.y - n.y) <= n.r + 8) return n;
+  }
+  return null;
+}
+
 (function bindMapEvents() {
   const c = document.getElementById('mindmapCanvas');
   if (!c) return;
   c.addEventListener('mousedown', e => {
     const r = c.getBoundingClientRect();
     const hit = hitMapNode(e.clientX - r.left, e.clientY - r.top);
-    if (hit) mapClickNode = hit; else { mapDrag = true; mapLast = { x: e.clientX, y: e.clientY }; }
+    mapLast = { x: e.clientX, y: e.clientY };
+    if (hit) {
+      mapDraggingNode = hit;
+      mapDownNode = hit;
+      c.style.cursor = 'grabbing';
+    } else {
+      mapPanning = true;
+      c.style.cursor = 'grabbing';
+    }
   });
   c.addEventListener('mousemove', e => {
-    if (mapDrag) { mapCam.x += e.clientX - mapLast.x; mapCam.y += e.clientY - mapLast.y; mapLast = { x: e.clientX, y: e.clientY }; drawMap(); }
+    const r = c.getBoundingClientRect();
+    const sx = e.clientX - r.left, sy = e.clientY - r.top;
+    if (mapDraggingNode) {
+      const w = screenToMapWorld(sx, sy);
+      mapDraggingNode.x = w.x;
+      mapDraggingNode.y = w.y;
+      mapDraggingNode.vx = 0;
+      mapDraggingNode.vy = 0;
+      if (Math.hypot(e.clientX - mapLast.x, e.clientY - mapLast.y) > 4) mapDownNode = null;
+      return;
+    }
+    if (mapPanning) {
+      mapCam.x += e.clientX - mapLast.x;
+      mapCam.y += e.clientY - mapLast.y;
+      mapLast = { x: e.clientX, y: e.clientY };
+      return;
+    }
+    mapHover = hitMapNode(sx, sy);
+    c.style.cursor = mapHover ? 'pointer' : 'grab';
   });
   c.addEventListener('mouseup', e => {
     const r = c.getBoundingClientRect();
     const hit = hitMapNode(e.clientX - r.left, e.clientY - r.top);
-    if (hit && mapClickNode === hit && hit.postId) openReader(hit.postId);
-    mapDrag = false; mapClickNode = null;
+    if (hit && mapDownNode === hit && hit.postId) openReader(hit.postId);
+    mapDraggingNode = null;
+    mapDownNode = null;
+    mapPanning = false;
+    c.style.cursor = mapHover ? 'pointer' : 'grab';
+  });
+  c.addEventListener('mouseleave', () => {
+    mapDraggingNode = null;
+    mapDownNode = null;
+    mapPanning = false;
+    mapHover = null;
   });
   c.addEventListener('wheel', e => {
     e.preventDefault();
-    mapCam.zoom = Math.max(0.4, Math.min(2.5, mapCam.zoom * (e.deltaY < 0 ? 1.12 : 0.9)));
-    drawMap();
+    mapCam.zoom = Math.max(0.45, Math.min(2.6, mapCam.zoom * (e.deltaY < 0 ? 1.12 : 0.9)));
   }, { passive: false });
 })();
 
