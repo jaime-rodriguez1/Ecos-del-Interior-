@@ -1054,6 +1054,11 @@
       }
     });
     actualizarBtnLluvia();
+    const enAppNativa = /EcosDelInteriorApp/i.test(navigator.userAgent || '') ||
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+    const appNavBtn = document.getElementById('btnAppMovil');
+    if (appNavBtn) appNavBtn.style.display = enAppNativa ? 'none' : '';
     const isAdmin = App.getRole() === 'admin';
     let resBtn = document.getElementById('btnResumen');
     if (isAdmin && !resBtn) {

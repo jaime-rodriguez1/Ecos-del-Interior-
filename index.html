@@ -56,9 +56,10 @@
   --font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
 }
 
-*{margin:0;padding:0;box-sizing:border-box}
-html{width:100%;height:100%;background:var(--bg);scroll-behavior:smooth}
-body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh;width:100%;transition:background .5s,color .5s;overflow-x:hidden}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{width:100%;height:100%;background:var(--bg);scroll-behavior:smooth;overscroll-behavior-y:contain}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh;width:100%;transition:background .5s,color .5s;overflow-x:hidden;overscroll-behavior-y:contain}
+button,.view-btn,.chip,.icon-btn,.role-badge,.action-btn,.auth-tab{user-select:none;-webkit-user-select:none}
 ::selection{background:var(--accent);color:var(--bg)}
 
 .scroll-progress{position:fixed;top:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-soft),#b8851a);z-index:99999;transition:width .1s linear}
@@ -2210,15 +2211,23 @@ let deferredPwaPrompt = null;
 let cachedApkUrl = null;
 
 function isRunningStandaloneApp() {
-  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  return (
+    /EcosDelInteriorApp/i.test(navigator.userAgent || '') ||
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true
+  );
 }
 
 function updateAppInstallUI() {
   const badge = document.getElementById('appInstalledBadge');
   const pwaBtn = document.getElementById('btnInstallPwa');
+  const sec = document.getElementById('descargarApp');
+  const navBtn = document.getElementById('btnAppMovil');
   if (isRunningStandaloneApp()) {
     if (badge) badge.style.display = 'inline-flex';
     if (pwaBtn) pwaBtn.style.display = 'none';
+    if (sec) sec.style.display = 'none';
+    if (navBtn) navBtn.style.display = 'none';
   }
 }
 
