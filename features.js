@@ -27,7 +27,7 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    body.modo-zen header,body.modo-zen .hero,body.modo-zen .aforismos-panel,body.modo-zen .app-download-section,body.modo-zen footer,body.modo-zen .anuncios-banner{display:none!important}
+    body.modo-zen header,body.modo-zen .hero,body.modo-zen .aforismos-panel,body.modo-zen .logos-trama-section,body.modo-zen .app-download-section,body.modo-zen footer,body.modo-zen .anuncios-banner{display:none!important}
     body.modo-zen .overlay.show{background:var(--bg);padding:0}
     body.modo-zen .modal{max-width:740px;max-height:100vh;border:none;box-shadow:none;background:transparent}
     body.modo-zen .reader-cover,body.modo-zen .comments-section,body.modo-zen .reader-stats,body.modo-zen .emoji-bar,body.modo-zen .ai-box{display:none!important}
