@@ -911,6 +911,7 @@
   let rainNodes = [];
   let rainBuffer = null;
   let rainPlaying = false;
+  let rainStopTimer = null;
 
   function actualizarBtnLluvia() {
     const btn = document.getElementById('btnLluvia');
@@ -920,7 +921,47 @@
     btn.title = rainPlaying ? 'Silenciar sonido ambiental de lluvia' : 'Activar sonido ambiental suave de lluvia';
   }
 
+  function limpiarNodosLluvia(nodes) {
+    nodes.forEach(n => {
+      try { n.stop(); } catch {}
+      try { n.disconnect(); } catch {}
+    });
+  }
+
+  function detenerLluviaInmediato() {
+    if (rainStopTimer) {
+      clearTimeout(rainStopTimer);
+      rainStopTimer = null;
+    }
+    const estabaSonando = rainPlaying || rainNodes.length > 0;
+    rainPlaying = false;
+    actualizarBtnLluvia();
+    if (rainCtx && rainMaster) {
+      try {
+        const now = rainCtx.currentTime;
+        rainMaster.gain.cancelScheduledValues(now);
+        rainMaster.gain.setValueAtTime(0, now);
+      } catch {}
+    }
+    if (rainNodes.length) {
+      const nodesToStop = rainNodes.slice();
+      rainNodes = [];
+      limpiarNodosLluvia(nodesToStop);
+    }
+    if (estabaSonando && rainCtx && rainCtx.state === 'running') {
+      try { rainCtx.suspend(); } catch {}
+    }
+  }
+
   function iniciarLluvia() {
+    if (rainStopTimer) {
+      clearTimeout(rainStopTimer);
+      rainStopTimer = null;
+    }
+    if (rainNodes.length) {
+      limpiarNodosLluvia(rainNodes.splice(0));
+    }
+
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) {
       App.showToast('Tu navegador no soporta audio ambiental.');
@@ -1006,18 +1047,26 @@
   function detenerLluvia() {
     rainPlaying = false;
     actualizarBtnLluvia();
+    if (rainStopTimer) {
+      clearTimeout(rainStopTimer);
+      rainStopTimer = null;
+    }
     if (rainCtx && rainMaster) {
       const now = rainCtx.currentTime;
       try {
         rainMaster.gain.cancelScheduledValues(now);
         rainMaster.gain.setValueAtTime(Math.max(rainMaster.gain.value, 0.0001), now);
-        rainMaster.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+        rainMaster.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
       } catch {}
       const nodesToStop = rainNodes.slice();
       rainNodes = [];
-      setTimeout(() => {
-        nodesToStop.forEach(n => { try { n.stop(); } catch {} });
-      }, 550);
+      rainStopTimer = setTimeout(() => {
+        rainStopTimer = null;
+        limpiarNodosLluvia(nodesToStop);
+        if (!rainPlaying && rainCtx && rainCtx.state === 'running') {
+          try { rainCtx.suspend(); } catch {}
+        }
+      }, 480);
     }
   }
 
@@ -1025,6 +1074,13 @@
     if (rainPlaying) detenerLluvia();
     else iniciarLluvia();
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && rainPlaying) detenerLluviaInmediato();
+  });
+  window.addEventListener('pagehide', detenerLluviaInmediato);
+  window.addEventListener('beforeunload', detenerLluviaInmediato);
+  document.addEventListener('freeze', detenerLluviaInmediato);
 
   function irADescargarApp() {
     const sec = document.getElementById('descargarApp');
